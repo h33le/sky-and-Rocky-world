@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عالم Sky و Rocky التفاعلي</title>
+  <style>
+    /* ================= متغيرات التصميم الليلي الفاخر ================= */
+    :root {
+      --bg-deep: #070b14;
+      --bg-card: rgba(16, 23, 42, 0.86);
+      --bg-card-hover: rgba(25, 36, 64, 0.96);
+      --border-gold: rgba(235, 198, 122, 0.34);
+      --border-soft: rgba(186, 178, 255, 0.22);
+      --gold: #ebc67a;
+      --gold-light: #fff0c2;
+      --rose: #f59bb5;
+      --cyan: #7dd3fc;
+      --text-main: #f8fafc;
+      --text-muted: #9fb0cb;
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 11px;
+      --shadow-lux: 0 18px 42px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(99, 102, 241, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(235, 198, 122, 0.12), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(245, 155, 181, 0.08), transparent 50%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .en-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* ================= شريط التنقل العلوي المنظم ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 11, 20, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 12px 18px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .stats-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(235, 198, 122, 0.12);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-gold);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #ebc67a, #f8df9c);
+      color: #070b14;
+      border-color: #fff3cc;
+      box-shadow: 0 6px 18px rgba(235, 198, 122, 0.35);
+    }
+
+    /* ================= الحاوية الرئيسية ونظام الصفحات ================= */
+    .main-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .page-view {
+      display: none;
+      animation: fadeView 0.28s ease;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeView {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-lux);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .btn-gold {
+      appearance: none;
+      background: linear-gradient(135deg, #ebc67a, #f8df9c);
+      color: #070b14;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(235, 198, 122, 0.3);
+    }
+
+    .btn-dark {
+      appearance: none;
+      background: rgba(25, 36, 64, 0.92);
+      color: var(--text-main);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-sm);
+      padding: 9px 15px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-dark:hover {
+      background: rgba(38, 54, 94, 0.96);
+      border-color: var(--gold-light);
+    }
+
+    /* شريط إشعارات أنيق غير مزعج */
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(15, 23, 42, 0.96);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 250;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= منصة الصالون الرئيسية ================= */
+    .salon-stage {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1.5px solid var(--border-gold);
+      background: linear-gradient(180deg, #0d152b 0%, #172242 62%, #241b2e 100%);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .doll-entity {
+      position: absolute;
+      bottom: 48px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 15;
+    }
+
+    .doll-svg-box {
+      width: 150px;
+      height: 245px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
+    }
+
+    .doll-svg-box svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .doll-tag {
+      margin-top: 2px;
+      background: rgba(7, 11, 20, 0.84);
+      border: 1px solid var(--border-gold);
+      border-radius: 999px;
+      padding: 2px 12px;
+      font-size: 13px;
+      color: var(--gold-light);
+    }
+
+    .speech-pop {
+      position: absolute;
+      top: -36px;
+      background: rgba(255, 250, 235, 0.96);
+      color: #0b1021;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 11px;
+      border-radius: 12px;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .speech-pop.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .anim-breathe {
+      animation: breatheDoll 3s ease-in-out infinite;
+    }
+
+    @keyframes breatheDoll {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .anim-hug-l {
+      transform: translateX(26px) rotate(4deg);
+    }
+
+    .anim-hug-r {
+      transform: translateX(-26px) rotate(-4deg);
+    }
+
+    .salon-controls {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .treat-row {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(235, 198, 122, 0.2);
+    }
+
+    /* ================= خزانة الملابس والشعر ================= */
+    .wardrobe-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .wardrobe-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(9, 14, 28, 0.85);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .opt-tile {
+      appearance: none;
+      background: rgba(20, 29, 53, 0.9);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 11px 10px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .opt-tile:hover {
+      border-color: var(--gold);
+      background: rgba(30, 43, 78, 0.95);
+    }
+
+    .opt-tile.selected {
+      background: linear-gradient(145deg, rgba(235, 198, 122, 0.24), rgba(245, 155, 181, 0.16));
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 1px var(--gold-light);
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .swatch-btn {
+      appearance: none;
+      background: rgba(20, 29, 53, 0.9);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch-btn.selected {
+      border-color: var(--gold-light);
+      background: rgba(235, 198, 122, 0.22);
+    }
+
+    .swatch-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+    }
+
+    /* ================= عالم المشي الواسع (5 مناطق) ================= */
+    .zone-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .walk-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1.5px solid var(--border-gold);
+      cursor: pointer;
+      user-select: none;
+      background: #091022;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (max-width: 720px) {
+      .walk-canvas-wrap {
+        height: 440px;
+      }
+    }
+
+    .walk-doll {
+      position: absolute;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 16;
+    }
+
+    .walk-doll .doll-svg-box {
+      width: 132px;
+      height: 214px;
+    }
+
+    @media (max-width: 720px) {
+      .walk-canvas-wrap {
+        height: 410px;
+      }
+    }
+
+    .walk-doll {
+      position: absolute;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: left 0.32s ease, bottom 0.32s ease;
+      z-index: 16;
+    }
+
+    .walk-doll .doll-svg-box {
+      width: 118px;
+      height: 192px;
+    }
+
+    .cat-feeder-btn {
+      position: absolute;
+      transform: translateX(-50%);
+      z-index: 20;
+      background: rgba(11, 17, 34, 0.88);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      border-radius: 14px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.18s ease;
+    }
+
+    .cat-feeder-btn:hover {
+      transform: translateX(-50%) scale(1.07);
+    }
+
+    .walk-hud {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .walk-hud {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(2, 40px);
+      gap: 5px;
+      justify-content: center;
+    }
+
+    .dpad button {
+      background: rgba(24, 35, 65, 0.92);
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+      border-radius: 9px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .dpad button:active {
+      background: var(--gold);
+      color: #070b14;
+    }
+
+    /* ================= صفحة مسك الأيدي والرسم ================= */
+    .hands-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .hands-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hand-stage-box {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1.5px solid var(--border-gold);
+      background: radial-gradient(circle at 50% 35%, #1e284d, #0b1021 80%);
+    }
+
+    .hand-draw-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* ================= صفحة تأمل النجوم ================= */
+    .star-stage {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1.5px solid var(--border-gold);
+      background: linear-gradient(180deg, #030712 0%, #0b1838 52%, #103254 78%, #262335 100%);
+    }
+
+    .sky-star-btn {
+      position: absolute;
+      background: transparent;
+      border: none;
+      color: #fff3b0;
+      font-size: 20px;
+      cursor: pointer;
+      filter: drop-shadow(0 0 8px rgba(255, 240, 170, 0.9));
+      transition: transform 0.2s ease;
+      z-index: 8;
+    }
+
+    .sky-star-btn:hover {
+      transform: scale(1.3);
+    }
+
+    .shooting-line {
+      position: absolute;
+      width: 120px;
+      height: 2.5px;
+      background: linear-gradient(90deg, rgba(255, 250, 200, 0), #fff8c9);
+      transform: rotate(-28deg);
+      z-index: 12;
+      pointer-events: none;
+      animation: shootStar 0.95s ease-out forwards;
+    }
+
+    @keyframes shootStar {
+      0% { opacity: 1; transform: translate(0, 0) rotate(-28deg); }
+      100% { opacity: 0; transform: translate(-260px, 145px) rotate(-28deg); }
+    }
+
+    /* ================= الألعاب والرسائل ================= */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .catch-arena {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      background: linear-gradient(180deg, #091229, #14244d);
+      margin-top: 10px;
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mem-card {
+      height: 58px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-gold);
+      background: rgba(24, 36, 68, 0.92);
+      color: var(--gold-light);
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mem-card.revealed {
+      background: rgba(235, 198, 122, 0.22);
+      border-color: var(--gold-light);
+    }
+
+    .notes-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .note-item {
+      background: rgba(10, 15, 30, 0.85);
+      border: 1px solid rgba(235, 198, 122, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      background: rgba(10, 15, 30, 0.9);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي المنظم للتنقل بين جميع الصفحات -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-box">
+        <div class="brand-title">عالم <span class="en-name">Sky</span> و <span class="en-name">Rocky</span></div>
+        <div class="stats-pill">💛 الود: <span id="hud-love">120</span></div>
+      </div>
+
+      <nav class="nav-bar" aria-label="التنقل الرئيسي">
+        <button class="nav-btn active" data-nav="salon" onclick="goPage('salon')">🏰 الصالون</button>
+        <button class="nav-btn" data-nav="wardrobe-sky" onclick="openWardrobePage('sky')">👗 إطلالة <span class="en-name">Sky</span></button>
+        <button class="nav-btn" data-nav="wardrobe-rocky" onclick="openWardrobePage('rocky')">🎀 إطلالة <span class="en-name">Rocky</span></button>
+        <button class="nav-btn" data-nav="walk" onclick="goPage('walk')">🗺️ نتمشى سوا</button>
+        <button class="nav-btn" data-nav="hands" onclick="goPage('hands')">🖐️ نمسك يد بعض</button>
+        <button class="nav-btn" data-nav="stars" onclick="goPage('stars')">🌌 نتفرج على النجوم</button>
+        <button class="nav-btn" data-nav="games" onclick="goPage('games')">🎮 ألعابنا ورسائلنا</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-shell">
+
+    <!-- ================= 1. صفحة الصالون ================= -->
+    <section id="view-salon" class="page-view active">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">الصالون الخاص بـ <span class="en-name">Sky</span> و <span class="en-name">Rocky</span></h1>
+            <p class="section-sub">اضغطي في أي مكان داخل الصالون لتحريكهما، أو اختاري الملابس، أو انطلقي للمشي والنجوم</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button class="btn-gold" onclick="goPage('walk')">🗺️ نتمشى سوا</button>
+            <button class="btn-dark" onclick="doSalonHug()">🤗 عناق دافئ</button>
+            <button class="btn-dark" onclick="goPage('hands')">🖐️ نمسك يد بعض</button>
+            <button class="btn-dark" onclick="goPage('stars')">🌌 نتفرج على النجوم</button>
+          </div>
+        </div>
+
+        <div id="salon-stage" class="salon-stage" onclick="moveSalonDolls(event)">
+          <!-- أرضية وسجادة فاخرة -->
+          <svg viewBox="0 0 1000 440" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+            <rect x="0" y="345" width="1000" height="95" fill="#121629"/>
+            <line x1="0" y1="345" x2="1000" y2="345" stroke="#ebc67a" stroke-width="2"/>
+            <ellipse cx="500" cy="392" rx="340" ry="34" fill="#3a1c38" stroke="#ebc67a" stroke-width="2"/>
+            <!-- طاولة ضيافة أنيقة -->
+            <rect x="440" y="292" width="120" height="12" rx="6" fill="#ebc67a"/>
+            <rect x="492" y="304" width="16" height="44" fill="#8f6829"/>
+          </svg>
+
+          <div id="salon-sky" class="doll-entity" style="left:34%;bottom:48px">
+            <div id="pop-sky" class="speech-pop"></div>
+            <div id="svg-salon-sky" class="doll-svg-box anim-breathe"></div>
+            <div class="doll-tag en-name">Sky</div>
+          </div>
+
+          <div id="salon-rocky" class="doll-entity" style="left:64%;bottom:48px">
+            <div id="pop-rocky" class="speech-pop"></div>
+            <div id="svg-salon-rocky" class="doll-svg-box anim-breathe"></div>
+            <div class="doll-tag en-name">Rocky</div>
+          </div>
+        </div>
+
+        <div class="treat-row">
+          <span style="font-size:13.5px;font-weight:700;color:var(--gold-light)">🍽️ مائدة الضيافة:</span>
+          <button class="btn-dark" onclick="feedTreat('ماكرون', ' macarons 🧁')">🧁 ماكرون</button>
+          <button class="btn-dark" onclick="feedTreat('فراولة طازجة', '🍓')">🍓 فراولة</button>
+          <button class="btn-dark" onclick="feedTreat('لاتيه دافئ', '☕')">☕ لاتيه</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. صفحة الخزانة والشعر ================= -->
+    <section id="view-wardrobe" class="page-view">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">خزانة ملابس وشعر <span id="wardrobe-who-title" class="en-name">Sky</span></h2>
+            <p class="section-sub">اختاري البلايز أو البنطلونات أو التنانير والفساتين أو الشعر والإكسسوارات</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button id="btn-w-sky" class="nav-btn active" onclick="switchWardrobeChar('sky')"><span class="en-name">Sky</span></button>
+            <button id="btn-w-rocky" class="nav-btn" onclick="switchWardrobeChar('rocky')"><span class="en-name">Rocky</span></button>
+            <button class="btn-dark" onclick="matchBothOutfits()">👯‍♀️ تنسيق متناغم سوا</button>
+            <button class="btn-dark" onclick="randomizeLook()">🎲 تنسيق عشوائي</button>
+            <button class="btn-gold" onclick="saveAndGoSalon()">✓ حفظ والعودة</button>
+          </div>
+        </div>
+
+        <div class="wardrobe-layout">
+          <div class="preview-box">
+            <div id="wardrobe-live-svg" class="doll-svg-box" style="width:190px;height:300px"></div>
+            <div id="wardrobe-summary" style="margin-top:8px;font-size:12.5px;color:var(--text-muted);text-align:center"></div>
+          </div>
+
+          <div>
+            <div class="cat-tabs">
+              <button class="nav-btn active" data-wcat="tops" onclick="switchWardrobeTab('tops')">👚 البلايز</button>
+              <button class="nav-btn" data-wcat="pants" onclick="switchWardrobeTab('pants')">👖 البنطلونات</button>
+              <button class="nav-btn" data-wcat="dresses" onclick="switchWardrobeTab('dresses')">👗 التنانير والفساتين</button>
+              <button class="nav-btn" data-wcat="hair" onclick="switchWardrobeTab('hair')">💇‍♀️ الشعر والإكسسوارات</button>
+            </div>
+
+            <div id="wtab-tops" class="options-grid"></div>
+            <div id="wtab-pants" class="options-grid" style="display:none"></div>
+            <div id="wtab-dresses" class="options-grid" style="display:none"></div>
+            <div id="wtab-hair" style="display:none">
+              <div style="font-size:13.5px;font-weight:700;color:var(--gold-light);margin-bottom:8px">تسريحة الشعر</div>
+              <div id="hair-styles-grid" class="options-grid"></div>
+
+              <div style="font-size:13.5px;font-weight:700;color:var(--gold-light);margin-top:16px">لون الشعر</div>
+              <div id="hair-colors-grid" class="swatch-row"></div>
+
+              <div style="font-size:13.5px;font-weight:700;color:var(--gold-light);margin-top:16px;margin-bottom:8px">الإكسسوارات</div>
+              <div id="acc-grid" class="options-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. صفحة عالم المشي الواسع ================= -->
+    <section id="view-walk" class="page-view">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">نتمشى سوا — عالمنا الواسع</h2>
+            <p id="walk-zone-desc" class="section-sub">البحر والنجوم — اضغطي في الساحة أو استخدمي الأسهم للتحرك</p>
+          </div>
+          <div id="walk-hand-status" class="stats-pill">🤝 اليدان متماسكتان</div>
+        </div>
+
+        <div class="zone-bar">
+          <button class="nav-btn active" data-zone="beach" onclick="setWalkZone('beach')">🌊 البحر والنجوم</button>
+          <button class="nav-btn" data-zone="restaurant" onclick="setWalkZone('restaurant')">🍽️ المطعم</button>
+          <button class="nav-btn" data-zone="garden" onclick="setWalkZone('garden')">🌷 الحديقة</button>
+          <button class="nav-btn" data-zone="cats" onclick="setWalkZone('cats')">🐱 مكان القطط</button>
+          <button class="nav-btn" data-zone="market" onclick="setWalkZone('market')">🛍️ الأسواق</button>
+        </div>
+
+        <div id="walk-stage" class="walk-canvas-wrap" onclick="clickWalkStage(event)">
+          <div id="walk-bg" style="position:absolute;inset:0;pointer-events:none"></div>
+          <div id="walk-cats-layer" style="position:absolute;inset:0;z-index:18"></div>
+
+          <div id="walk-sky" class="walk-doll" style="left:36%;bottom:36px">
+            <div id="svg-walk-sky" class="doll-svg-box anim-breathe"></div>
+            <div class="doll-tag en-name">Sky</div>
+          </div>
+
+          <div id="walk-rocky" class="walk-doll" style="left:54%;bottom:36px">
+            <div id="svg-walk-rocky" class="doll-svg-box anim-breathe"></div>
+            <div class="doll-tag en-name">Rocky</div>
+          </div>
+        </div>
+
+        <div class="walk-hud">
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button id="ctrl-btn-sky" class="nav-btn active" onclick="setActiveMover('sky')">تحكم بـ <span class="en-name">Sky</span></button>
+            <button id="ctrl-btn-rocky" class="nav-btn" onclick="setActiveMover('rocky')">تحكم بـ <span class="en-name">Rocky</span></button>
+            <button id="hold-toggle-btn" class="btn-gold" onclick="toggleHolding()">✋ فلت اليد</button>
+          </div>
+
+          <div class="dpad">
+            <div></div>
+            <button onclick="nudgeWalk(0, 5)">▲</button>
+            <div></div>
+            <button onclick="nudgeWalk(-6, 0)">◄</button>
+            <button onclick="nudgeWalk(0, -5)">▼</button>
+            <button onclick="nudgeWalk(6, 0)">►</button>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px">
+            <button class="btn-dark" onclick="doSalonHug()">🤗 عناق</button>
+            <button class="btn-dark" onclick="goPage('stars')">🌌 سماء النجوم</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. صفحة نمسك يد بعض (5 أصابع + رسم) ================= -->
+    <section id="view-hands" class="page-view">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">نمسك يد بعض — أيدينا بخمسة أصابع والرسم</h2>
+            <p class="section-sub">اختاري وضعية المسكة، الخواتم، الأساور، وطلاء الأظافر، وارسمي مباشرة على اليدين</p>
+          </div>
+          <button class="btn-dark" onclick="clearHandCanvas()">🧹 مسح الرسم</button>
+        </div>
+
+        <div class="hands-grid">
+          <div>
+            <div class="hand-stage-box">
+              <div id="hands-vector-layer" style="position:absolute;inset:0;pointer-events:none"></div>
+              <canvas id="hand-canvas" class="hand-draw-canvas"></canvas>
+            </div>
+
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+              <span style="font-size:13px;font-weight:700;color:var(--gold-light)">أختام سريعة:</span>
+              <button class="btn-dark" onclick="stampOnHand('💛')">💛 قلب</button>
+              <button class="btn-dark" onclick="stampOnHand('⭐')">⭐ نجمة</button>
+              <button class="btn-dark" onclick="stampOnHand('🌸')">🌸 وردة</button>
+              <button class="btn-dark" onclick="stampOnHand('✨')">✨ بريق</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div>
+              <div style="font-size:13.5px;font-weight:700;color:var(--gold-light);margin-bottom:8px">وضعية مسك اليد</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button class="nav-btn active" data-pose="intertwined" onclick="setHandPose('intertwined')">🤝 تشابك الأصابع</button>
+                <button class="nav-btn" data-pose="pinky" onclick="setHandPose('pinky')">🤙 وعد الخنصر</button>
+                <button class="nav-btn" data-pose="heart" onclick="setHandPose('heart')">🫶 نصف قلب ونصف قلب</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:13.5px;font-weight:700;color:var(--gold-light);margin-bottom:8px">إكسسوارات اليد والخواتم</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button id="item-starRing" class="nav-btn active" onclick="toggleHandItem('starRing')">💍 خاتم النجمة</button>
+                <button id="item-pearlRing" class="nav-btn" onclick="toggleHandItem('pearlRing')">💎 خاتم اللؤلؤ</button>
+                <button id="item-bracelet" class="nav-btn" onclick="toggleHandItem('bracelet')">📿 سوار ذهبي</button>
+                <button id="item-thread" class="nav-btn" onclick="toggleHandItem('thread')">🧵 خيط الود الأحمر</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:13.5px;font-weight:700;color:var(--gold-light);margin-bottom:6px">لون طلاء الأظافر</div>
+              <div id="nail-swatches" class="swatch-row"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. صفحة نتفرج على النجوم ================= -->
+    <section id="view-stars" class="page-view">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">نتفرج على النجوم أمام البحر</h2>
+            <p class="section-sub">اضغطي على أي نجمة في السماء لقراءة رسالة، أو أطلقي شهاباً مضيئاً</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-gold" onclick="launchShootingStar()">🌠 إطلاق شهاب</button>
+            <button class="btn-dark" onclick="goPage('walk')">🗺️ نتمشى</button>
+          </div>
+        </div>
+
+        <div id="star-stage" class="star-stage">
+          <svg viewBox="0 0 1000 460" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+            <circle cx="840" cy="85" r="36" fill="#fff4c2" opacity="0.92"/>
+            <path d="M0,265 Q250,242 500,265 T1000,265 L1000,460 L0,460 Z" fill="#0c2d52"/>
+            <path d="M0,335 Q500,315 1000,338 L1000,460 L0,460 Z" fill="#2c2427"/>
+          </svg>
+
+          <button class="sky-star-btn" style="left:16%;top:16%" onclick="readStarMsg('نجمة الصداقة: مهما باعدت المسافات، تبقى اللحظات الحلوة بيننا مضيئة ✨')">✦</button>
+          <button class="sky-star-btn" style="left:34%;top:26%" onclick="readStarMsg('نجمة البحر: صوت الأمواج الهادئ يشبه راحة البال عندما نكون معاً 🌊')">★</button>
+          <button class="sky-star-btn" style="left:52%;top:13%" onclick="readStarMsg('نجمة الأمنيات: تمنّي أمنية جميلة لـ Sky و Rocky هذه الليلة 🌟')">✦</button>
+          <button class="sky-star-btn" style="left:68%;top:22%" onclick="readStarMsg('نجمة الضحكة: ضحكاتنا وتفاصيلنا الصغيرة هي أجمل ما في يومنا 💛')">★</button>
+
+          <div style="position:absolute;left:41%;bottom:44px;transform:translateX(-50%);z-index:10">
+            <div id="svg-star-sky" class="doll-svg-box anim-breathe" style="width:128px;height:205px"></div>
+            <div class="doll-tag en-name">Sky</div>
+          </div>
+          <div style="position:absolute;left:56%;bottom:44px;transform:translateX(-50%);z-index:10">
+            <div id="svg-star-rocky" class="doll-svg-box anim-breathe" style="width:128px;height:205px"></div>
+            <div class="doll-tag en-name">Rocky</div>
+          </div>
+        </div>
+
+        <div id="star-quote-box" style="margin-top:12px;padding:12px 16px;border-radius:var(--radius-sm);background:rgba(10,16,32,0.85);border:1px solid var(--border-gold);color:var(--gold-light);font-size:14px;font-weight:700">
+          ✨ اضغطي على نجمة في السماء لتظهر رسالتها هنا...
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6. صفحة الألعاب والرسائل ================= -->
+    <section id="view-games" class="page-view">
+      <div class="two-col">
+        <!-- لعبة صيد النجوم -->
+        <div class="card">
+          <div class="section-head">
+            <h3 class="section-title">⭐ لعبة صيد النجوم</h3>
+            <span class="stats-pill">النقاط: <span id="catch-score">0</span></span>
+          </div>
+          <p class="section-sub">اضغطي على النجوم المتساقطة قبل أن تختفي!</p>
+          <button class="btn-gold" style="margin-top:8px" onclick="startStarCatchGame()">ابدئي الجولة</button>
+          <div id="catch-arena" class="catch-arena"></div>
+        </div>
+
+        <!-- لعبة ذاكرة القلوب -->
+        <div class="card">
+          <div class="section-head">
+            <h3 class="section-title">💛 لعبة ذاكرة القلوب</h3>
+            <button class="btn-dark" onclick="initMemoryGame()">إعادة خلط</button>
+          </div>
+          <p class="section-sub">طابقي كل رمز مع شبيهه لزيادة نقاط الود</p>
+          <div id="memory-grid" class="memory-grid"></div>
+        </div>
+      </div>
+
+      <!-- دفتر الرسائل المشتركة -->
+      <div class="card" style="margin-top:18px">
+        <h3 class="section-title" style="margin-bottom:10px">💌 رسائلنا لبعض</h3>
+        <div style="display:grid;grid-template-columns:160px 1fr auto;gap:10px;align-items:center">
+          <select id="note-sender">
+            <option value="Sky">من: Sky</option>
+            <option value="Rocky">من: Rocky</option>
+          </select>
+          <input id="note-text" type="text" placeholder="اكتبي رسالة لتقرأها صديقتكِ عند دخولها..." />
+          <button class="btn-gold" onclick="addSharedNote()">إرسال</button>
+        </div>
+        <div id="notes-list" class="notes-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast-banner"></div>
+
+  <script>
+    /* ================= حالة اللعبة وحفظ البيانات ================= */
+    const STORAGE_KEY = 'sky_rocky_luxury_world_v1';
+
+    const DEFAULT_STATE = {
+      love: 120,
+      sky: {
+        top: 'skyOrig',
+        bottomKind: 'pants',
+        bottomId: 'skyBeigePants',
+        hair: 'shortWavy',
+        hairColor: '#4c2612',
+        acc: 'starClip',
+        x: 34,
+        y: 48
+      },
+      rocky: {
+        top: 'rockyOrig',
+        bottomKind: 'pants',
+        bottomId: 'rockyBlackPants',
+        hair: 'longWavy',
+        hairColor: '#694024',
+        acc: 'starClip',
+        x: 64,
+        y: 48
+      },
+      walkZone: 'beach',
+      mover: 'sky',
+      holding: true,
+      handPose: 'intertwined',
+      nailColor: '#fff5f7',
+      handItems: {
+        starRing: true,
+        pearlRing: false,
+        bracelet: false,
+        thread: false
+      },
+      notes: [
+        { from: 'Sky', text: 'نورتِ عالمنا! خلّينا نتمشى عند البحر ونشوف النجوم ✨', time: 'الآن' },
+        { from: 'Rocky', text: 'جاهزة نطقم ملابسنا ونلعب سوا 💛', time: 'الآن' }
+      ]
+    };
+
+    let appState = loadState();
+    let activeWardrobeChar = 'sky';
+    let activeWardrobeTab = 'tops';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          sky: { ...DEFAULT_STATE.sky, ...(parsed.sky || {}) },
+          rocky: { ...DEFAULT_STATE.rocky, ...(parsed.rocky || {}) },
+          handItems: { ...DEFAULT_STATE.handItems, ...(parsed.handItems || {}) },
+          notes: Array.isArray(parsed.notes) && parsed.notes.length ? parsed.notes : DEFAULT_STATE.notes
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      const loveEl = document.getElementById('hud-love');
+      if (loveEl) loveEl.textContent = appState.love;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    /* ================= نظام التنقل بين الصفحات ================= */
+    function goPage(pageId) {
+      document.querySelectorAll('.page-view').forEach((sec) => {
+        sec.classList.toggle('active', sec.id === 'view-' + pageId);
+      });
+
+      document.querySelectorAll('.nav-btn[data-nav]').forEach((btn) => {
+        const target = btn.getAttribute('data-nav');
+        const isMatch =
+          target === pageId ||
+          (pageId === 'wardrobe' && target === 'wardrobe-' + activeWardrobeChar);
+        btn.classList.toggle('active', isMatch);
+      });
+
+      renderAllViews();
+    }
+
+    function openWardrobePage(charKey) {
+      activeWardrobeChar = charKey;
+      goPage('wardrobe');
+    }
+
+    /* ================= قوائم الملابس والشعر والإكسسوارات ================= */
+    const TOPS_LIST = [
+      { id: 'skyOrig', name: 'بلوزة Sky المخططة بفيونكة', icon: '🎀' },
+      { id: 'rockyOrig', name: 'بلوزة Rocky حمراء/بيضاء', icon: '❤️' },
+      { id: 'lavenderBlouse', name: 'بلوزة لافندر ناعمة', icon: '💜' },
+      { id: 'starSweater', name: 'بلوزة النجوم الذهبية', icon: '✨' },
+      { id: 'mintTop', name: 'بلوزة نعناعية أنيقة', icon: '🌿' },
+      { id: 'velvetCardigan', name: 'كارديغان مخملي دافئ', icon: '🧥' }
+    ];
+
+    const PANTS_LIST = [
+      { id: 'skyBeigePants', name: 'بنطال بيج واسع (Sky)', icon: '🤎' },
+      { id: 'rockyBlackPants', name: 'بنطال أسود أنيق (Rocky)', icon: '🖤' },
+      { id: 'indigoDenim', name: 'بنطال جينز نيلي', icon: '👖' },
+      { id: 'ivoryTrouser', name: 'بنطال عاجي راقٍ', icon: '🤍' },
+      { id: 'cargoOlive', name: 'بنطال كارجو زيتوني', icon: '🍃' }
+    ];
+
+    const DRESSES_LIST = [
+      { id: 'pleatedSkirt', name: 'تنورة بطيات فاخرة', icon: '💃' },
+      { id: 'velvetGown', name: 'فستان سهرة مخملي', icon: '👗' },
+      { id: 'celestialDress', name: 'فستان سماء الليل', icon: '🌌' },
+      { id: 'roseMidi', name: 'فستان وردي أنيق', icon: '🌸' },
+      { id: 'starlightMini', name: 'تنورة النجوم القصيرة', icon: '⭐' }
+    ];
+
+    const HAIRS_LIST = [
+      { id: 'shortWavy', name: 'قصير مموج (Sky)' },
+      { id: 'longWavy', name: 'طويل مموج مدرج (Rocky)' },
+      { id: 'twinPuffs', name: 'كعكتين مرفوعتين' },
+      { id: 'highPonytail', name: 'ذيل حصان مرتفع' },
+      { id: 'softCurtain', name: 'غرة ستارة ناعمة' }
+    ];
+
+    const HAIR_COLORS = [
+      { label: 'بني Sky', hex: '#4c2612' },
+      { label: 'كستنائي Rocky', hex: '#694024' },
+      { label: 'أسود ليلي', hex: '#1c1926' },
+      { label: 'أشقر ذهبي', hex: '#c79a4b' },
+      { label: 'وردي غروب', hex: '#d46a8e' }
+    ];
+
+    const ACC_LIST = [
+      { id: 'starClip', name: 'مشبك النجمة الصفراء', icon: '⭐' },
+      { id: 'bowClip', name: 'فيونكة ساتان', icon: '🎀' },
+      { id: 'pearlNecklace', name: 'عقد لؤلؤ', icon: '📿' },
+      { id: 'none', name: 'بدون إكسسوار', icon: '✨' }
+    ];
+
+    /* ================= رسم الشخصيتين Sky و Rocky بدقة متقنة ================= */
+    function renderDollSVG(charKey) {
+      const cfg = appState[charKey];
+      const isSky = charKey === 'sky';
+      const skin = '#fbf0ed';
+      const skinShadow = '#ecd4cf';
+      const outline = '#2c1512';
+      const hair = cfg.hairColor;
+
+      // 1. الشعر الخلفي للطويل أو التسريحات المنسدلة
+      let backHair = '';
+      if (cfg.hair === 'longWavy') {
+        backHair = `
+          <path d="M56,64 C40,104 34,156 46,208 C54,194 59,176 62,156
+                   C64,186 70,206 84,220 C88,198 89,176 89,154
+                   M144,64 C160,104 166,156 154,208 C146,194 141,176 138,156
+                   C136,186 130,206 116,220 C112,198 111,176 111,154"
+                fill="${hair}" stroke="${outline}" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M52,96 C46,124 46,154 53,182 M148,96 C154,124 154,154 147,182"
+                fill="none" stroke="${outline}" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+        `;
+      } else if (cfg.hair === 'twinPuffs') {
+        backHair = `
+          <circle cx="46" cy="54" r="22" fill="${hair}" stroke="${outline}" stroke-width="3"/>
+          <circle cx="154" cy="54" r="22" fill="${hair}" stroke="${outline}" stroke-width="3"/>
+        `;
+      } else if (cfg.hair === 'highPonytail') {
+        backHair = `
+          <path d="M100,24 C134,18 160,52 154,98 C143,82 132,62 115,45 Z" fill="${hair}" stroke="${outline}" stroke-width="3"/>
+        `;
+      }
+
+      // 2. الجزء السفلي (البنطلون أو التنورة/الفستان)
+      let lowerBody = '';
+      if (cfg.bottomKind === 'dress') {
+        const dressMap = {
+          pleatedSkirt: isSky ? '#c49d6c' : '#e89bb2',
+          velvetGown: '#4c1d63',
+          celestialDress: '#132452',
+          roseMidi: '#e68aa8',
+          starlightMini: '#23356b'
+        };
+        const dColor = dressMap[cfg.bottomId] || '#c49d6c';
+        if (cfg.bottomId === 'pleatedSkirt' || cfg.bottomId === 'starlightMini') {
+          lowerBody = `
+            <path d="M74,198 L126,198 L143,262 L57,262 Z" fill="${dColor}" stroke="${outline}" stroke-width="3"/>
+            <line x1="88" y1="198" x2="79" y2="262" stroke="${outline}" stroke-width="2.2"/>
+            <line x1="100" y1="198" x2="100" y2="262" stroke="${outline}" stroke-width="2.2"/>
+            <line x1="112" y1="198" x2="121" y2="262" stroke="${outline}" stroke-width="2.2"/>
+            <path d="M84,262 L82,316 M116,262 L118,316" stroke="${skin}" stroke-width="10.5" stroke-linecap="round"/>
+            <path d="M84,262 L82,316 M116,262 L118,316" fill="none" stroke="${outline}" stroke-width="2.5" stroke-linecap="round"/>
+          `;
+        } else {
+          lowerBody = `
+            <path d="M75,140 L125,140 L122,196 L150,315 L50,315 L78,196 Z" fill="${dColor}" stroke="#ebc67a" stroke-width="2.8"/>
+            <line x1="78" y1="196" x2="122" y2="196" stroke="#ebc67a" stroke-width="3.5"/>
+          `;
+        }
+      } else {
+        const pantsMap = {
+          skyBeigePants: '#b89b72',
+          rockyBlackPants: '#23252c',
+          indigoDenim: '#395894',
+          ivoryTrouser: '#ece2cf',
+          cargoOlive: '#6f7c4f'
+        };
+        const pColor = pantsMap[cfg.bottomId] || '#b89b72';
+        lowerBody = `
+          <path d="M67,204 L133,204 L142,316 L104,316 L100,246 L96,316 L58,316 Z" fill="${pColor}" stroke="${outline}" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M67,204 L133,204 L134,216 L66,216 Z" fill="rgba(0,0,0,0.18)" stroke="${outline}" stroke-width="2.2"/>
+          <line x1="100" y1="216" x2="100" y2="246" stroke="${outline}" stroke-width="2.2"/>
+        `;
+      }
+
+      // 3. البلوزة العلوية
+      let upperTop = '';
+      const isFullDress = cfg.bottomKind === 'dress' && cfg.bottomId !== 'pleatedSkirt' && cfg.bottomId !== 'starlightMini';
+      if (!isFullDress) {
+        if (cfg.top === 'skyOrig') {
+          upperTop = `
+            <path d="M72,138 L128,138 L134,172 L123,207 L77,207 L66,172 Z" fill="#8b5932" stroke="${outline}" stroke-width="3.2"/>
+            <path d="M72,138 L55,168 L67,172 L75,150 Z M128,138 L145,168 L133,172 L125,150 Z" fill="#523117" stroke="${outline}" stroke-width="2.6"/>
+            <path d="M70,156 Q100,163 130,156 M69,170 Q100,177 131,170 M73,184 Q100,191 127,184" fill="none" stroke="#c89768" stroke-width="2.9"/>
+            <path d="M100,141 L81,131 L84,151 Z M100,141 L119,131 L116,151 Z" fill="#a46d3d" stroke="${outline}" stroke-width="2.2"/>
+            <circle cx="100" cy="141" r="4.8" fill="#cb9058" stroke="${outline}" stroke-width="2.2"/>
+          `;
+        } else if (cfg.top === 'rockyOrig') {
+          upperTop = `
+            <path d="M72,138 L128,138 L134,172 L123,207 L77,207 L66,172 Z" fill="#ffffff" stroke="${outline}" stroke-width="3.2"/>
+            <path d="M72,138 L55,168 L67,172 L76,150 Z M128,138 L145,168 L133,172 L124,150 Z" fill="#b91c1c" stroke="${outline}" stroke-width="2.6"/>
+            <path d="M69,162 Q100,170 131,162 M70,171 Q100,179 130,171" fill="none" stroke="#b91c1c" stroke-width="3.3"/>
+            <line x1="77" y1="204" x2="123" y2="204" stroke="#b91c1c" stroke-width="4.2"/>
+          `;
+        } else {
+          const topColors = {
+            lavenderBlouse: '#b4a7d6',
+            starSweater: '#1c2b54',
+            mintTop: '#82c9b4',
+            velvetCardigan: '#6d2848'
+          };
+          upperTop = `
+            <path d="M72,138 L128,138 L134,207 L66,207 Z" fill="${topColors[cfg.top] || '#e2e8f0'}" stroke="${outline}" stroke-width="3"/>
+            <text x="92" y="176" fill="#fde047" font-size="16">✦</text>
+          `;
+        }
+      }
+
+      // 4. الذراعان واليدان بخمسة أصابع واضحة
+      const handsAndArms = `
+        <!-- الذراع اليمنى واليد المرفوعة بخمسة أصابع -->
+        <path d="M128,144 C145,156 147,178 134,193 L124,186 C132,175 130,162 121,154 Z" fill="${skin}" stroke="${outline}" stroke-width="2.8"/>
+        <!-- الذراع اليسرى المرفوعة بخمسة أصابع واضحة -->
+        <path d="M72,144 C55,156 53,178 68,193 C77,201 89,196 94,186" fill="none" stroke="${skin}" stroke-width="11.5" stroke-linecap="round"/>
+        <path d="M72,144 C55,156 53,178 68,193 C77,201 89,196 94,186" fill="none" stroke="${outline}" stroke-width="3" stroke-linecap="round"/>
+        <!-- 5 أصابع على اليد المرفوعة -->
+        <line x1="86" y1="182" x2="89" y2="172" stroke="${outline}" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="89" y1="184" x2="97" y2="176" stroke="${outline}" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="91" y1="187" x2="101" y2="181" stroke="${outline}" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="93" y1="190" x2="102" y2="186" stroke="${outline}" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="92" y1="193" x2="99" y2="192" stroke="${outline}" stroke-width="2.2" stroke-linecap="round"/>
+      `;
+
+      // 5. الرأس والوجه والشعر الأمامي
+      const beautyMark = isSky ? `<circle cx="114" cy="96" r="1.8" fill="${outline}"/>` : '';
+      const rosyCheeks = !isSky ? `
+        <ellipse cx="77" cy="95" rx="7.5" ry="4.2" fill="#f9a8d4" opacity="0.78"/>
+        <ellipse cx="123" cy="95" rx="7.5" ry="4.2" fill="#f9a8d4" opacity="0.78"/>
+      ` : '';
+
+      let frontHair = '';
+      if (cfg.hair === 'shortWavy') {
+        frontHair = `
+          <path d="M61,74 C59,41 82,25 100,25 C118,25 141,41 139,74
+                   C145,93 143,115 128,125 C126,112 124,102 120,94
+                   C114,75 106,65 100,55 C94,65 86,75 80,94
+                   C76,102 74,112 72,125 C57,115 55,93 61,74 Z"
+                fill="${hair}" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+        `;
+      } else {
+        frontHair = `
+          <path d="M60,72 C60,37 82,23 100,23 C118,23 140,37 140,72
+                   C134,62 124,54 114,50 C108,58 104,64 100,66
+                   C96,64 92,58 86,50 C76,54 66,62 60,72 Z"
+                fill="${hair}" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+        `;
+      }
+
+      // 6. الإكسسوارات
+      let accSVG = '';
+      if (cfg.acc === 'starClip') {
+        accSVG = `<polygon points="75,44 78,51 86,51 80,56 82,63 75,59 68,63 70,56 64,51 72,51" fill="#facc15" stroke="${outline}" stroke-width="1.7"/>`;
+      } else if (cfg.acc === 'bowClip') {
+        accSVG = `<path d="M75,52 L63,45 L65,59 Z M75,52 L87,45 L85,59 Z" fill="#f472b6" stroke="${outline}" stroke-width="1.7"/><circle cx="75" cy="52" r="3.5" fill="#fbcfe8"/>`;
+      } else if (cfg.acc === 'pearlNecklace') {
+        accSVG = `<path d="M84,132 Q100,143 116,132" fill="none" stroke="#fffbeb" stroke-width="3.2" stroke-dasharray="3,3"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 200 325" xmlns="http://www.w3.org/2000/svg">
+          ${backHair}
+          <!-- الرقبة -->
+          <rect x="91" y="114" width="18" height="26" rx="7" fill="${skin}" stroke="${outline}" stroke-width="2.8"/>
+          <path d="M92,126 Q100,130 108,126" fill="none" stroke="${skinShadow}" stroke-width="2.2"/>
+          ${lowerBody}
+          ${upperTop}
+          ${handsAndArms}
+          <!-- الوجه -->
+          <path d="M66,72 C66,44 82,32 100,32 C118,32 134,44 134,72 C134,98 118,118 100,118 C82,118 66,98 66,72 Z" fill="${skin}" stroke="${outline}" stroke-width="3"/>
+          <!-- العينان والرموش والأنف والفم -->
+          <ellipse cx="83" cy="84" rx="7.8" ry="5.8" fill="#ffffff" stroke="${outline}" stroke-width="2.2"/>
+          <circle cx="84" cy="84" r="3.7" fill="#4a2c18"/>
+          <circle cx="85.2" cy="82.6" r="1.3" fill="#ffffff"/>
+          <ellipse cx="117" cy="84" rx="7.8" ry="5.8" fill="#ffffff" stroke="${outline}" stroke-width="2.2"/>
+          <circle cx="116" cy="84" r="3.7" fill="#4a2c18"/>
+          <circle cx="117.2" cy="82.6" r="1.3" fill="#ffffff"/>
+          <path d="M98,94 L100,98 L102,94" fill="none" stroke="${outline}" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M92,105 Q100,111.5 108,105" fill="none" stroke="${outline}" stroke-width="2.4" stroke-linecap="round"/>
+          ${beautyMark}
+          ${rosyCheeks}
+          ${frontHair}
+          ${accSVG}
+        </svg>
+      `;
+    }
+
+    /* ================= تحديث جميع العروض ================= */
+    function renderAllViews() {
+      saveState();
+
+      // الصالون
+      const sSky = document.getElementById('svg-salon-sky');
+      const sRocky = document.getElementById('svg-salon-rocky');
+      if (sSky) sSky.innerHTML = renderDollSVG('sky');
+      if (sRocky) sRocky.innerHTML = renderDollSVG('rocky');
+
+      const eSky = document.getElementById('salon-sky');
+      const eRocky = document.getElementById('salon-rocky');
+      if (eSky) {
+        eSky.style.left = appState.sky.x + '%';
+        eSky.style.bottom = appState.sky.y + 'px';
+      }
+      if (eRocky) {
+        eRocky.style.left = appState.rocky.x + '%';
+        eRocky.style.bottom = appState.rocky.y + 'px';
+      }
+
+      // النجوم
+      const stSky = document.getElementById('svg-star-sky');
+      const stRocky = document.getElementById('svg-star-rocky');
+      if (stSky) stSky.innerHTML = renderDollSVG('sky');
+      if (stRocky) stRocky.innerHTML = renderDollSVG('rocky');
+
+      renderWardrobeView();
+      renderWalkView();
+      renderHandsVector();
+      renderNotesList();
+    }
+
+    /* ================= تفاعلات الصالون ================= */
+    function moveSalonDolls(ev) {
+      const stage = document.getElementById('salon-stage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const pctX = ((ev.clientX - rect.left) / rect.width) * 100;
+      const targetX = Math.max(16, Math.min(84, pctX));
+      appState.sky.x = Math.max(14, Math.min(76, targetX - 8));
+      appState.rocky.x = Math.max(24, Math.min(86, targetX + 8));
+      renderAllViews();
+      sayBubble('sky', 'نروح هنا ✨');
+    }
+
+    function sayBubble(who, text) {
+      const el = document.getElementById('pop-' + who);
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add('visible');
+      clearTimeout(sayBubble['_t_' + who]);
+      sayBubble['_t_' + who] = setTimeout(() => el.classList.remove('visible'), 1800);
+    }
+
+    function doSalonHug() {
+      const mid = (appState.sky.x + appState.rocky.x) / 2;
+      appState.sky.x = Math.max(18, mid - 5);
+      appState.rocky.x = Math.min(82, mid + 5);
+      appState.love += 8;
+      renderAllViews();
+
+      const sBox = document.getElementById('svg-salon-sky');
+      const rBox = document.getElementById('svg-salon-rocky');
+      if (sBox) sBox.classList.add('anim-hug-l');
+      if (rBox) rBox.classList.add('anim-hug-r');
+      setTimeout(() => {
+        if (sBox) sBox.classList.remove('anim-hug-l');
+        if (rBox) rBox.classList.remove('anim-hug-r');
+      }, 900);
+
+      sayBubble('sky', 'عناق دافئ 💛');
+      sayBubble('rocky', 'أحلى عناق 🤍');
+      showToast('عناق دافئ بين Sky و Rocky (+8 ود)');
+    }
+
+    function feedTreat(treatName, icon) {
+      appState.love += 5;
+      saveState();
+      sayBubble('sky', 'لذيذ ' + icon);
+      sayBubble('rocky', 'يممم ' + icon);
+      showToast('تم إطعامهما ' + treatName + ' (+5 ود)');
+    }
+
+    /* ================= منطق الخزانة ================= */
+    function switchWardrobeChar(charKey) {
+      activeWardrobeChar = charKey;
+      renderWardrobeView();
+    }
+
+    function switchWardrobeTab(tabKey) {
+      activeWardrobeTab = tabKey;
+      document.querySelectorAll('.cat-tabs .nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-wcat') === tabKey);
+      });
+      ['tops', 'pants', 'dresses', 'hair'].forEach((k) => {
+        const el = document.getElementById('wtab-' + k);
+        if (el) el.style.display = k === tabKey ? (k === 'hair' ? 'block' : 'grid') : 'none';
+      });
+    }
+
+    function renderWardrobeView() {
+      const cfg = appState[activeWardrobeChar];
+      const whoTitle = document.getElementById('wardrobe-who-title');
+      if (whoTitle) whoTitle.textContent = activeWardrobeChar === 'sky' ? 'Sky' : 'Rocky';
+
+      document.getElementById('btn-w-sky')?.classList.toggle('active', activeWardrobeChar === 'sky');
+      document.getElementById('btn-w-rocky')?.classList.toggle('active', activeWardrobeChar === 'rocky');
+
+      const prevSvg = document.getElementById('wardrobe-live-svg');
+      if (prevSvg) prevSvg.innerHTML = renderDollSVG(activeWardrobeChar);
+
+      const sumEl = document.getElementById('wardrobe-summary');
+      if (sumEl) {
+        sumEl.textContent =
+          (cfg.bottomKind === 'dress' ? 'فستان/تنورة' : 'بنطال') +
+          ' • شعر ' +
+          (HAIRS_LIST.find((h) => h.id === cfg.hair)?.name || '');
+      }
+
+      document.getElementById('wtab-tops').innerHTML = TOPS_LIST.map((t) =>
+        `<button class="opt-tile ${cfg.top === t.id && cfg.bottomKind !== 'dress' ? 'selected' : ''}" onclick="pickTopItem('${t.id}')">
+          <span style="font-size:20px">${t.icon}</span>
+          <span style="font-size:12px;font-weight:700">${t.name}</span>
+        </button>`
+      ).join('');
+
+      document.getElementById('wtab-pants').innerHTML = PANTS_LIST.map((p) =>
+        `<button class="opt-tile ${cfg.bottomKind === 'pants' && cfg.bottomId === p.id ? 'selected' : ''}" onclick="pickPantsItem('${p.id}')">
+          <span style="font-size:20px">${p.icon}</span>
+          <span style="font-size:12px;font-weight:700">${p.name}</span>
+        </button>`
+      ).join('');
+
+      document.getElementById('wtab-dresses').innerHTML = DRESSES_LIST.map((d) =>
+        `<button class="opt-tile ${cfg.bottomKind === 'dress' && cfg.bottomId === d.id ? 'selected' : ''}" onclick="pickDressItem('${d.id}')">
+          <span style="font-size:20px">${d.icon}</span>
+          <span style="font-size:12px;font-weight:700">${d.name}</span>
+        </button>`
+      ).join('');
+
+      document.getElementById('hair-styles-grid').innerHTML = HAIRS_LIST.map((h) =>
+        `<button class="opt-tile ${cfg.hair === h.id ? 'selected' : ''}" onclick="pickHairStyle('${h.id}')">
+          <span style="font-size:12px;font-weight:700">${h.name}</span>
+        </button>`
+      ).join('');
+
+      document.getElementById('hair-colors-grid').innerHTML = HAIR_COLORS.map((c) =>
+        `<button class="swatch-btn ${cfg.hairColor === c.hex ? 'selected' : ''}" onclick="pickHairSwatch('${c.hex}')">
+          <span class="swatch-dot" style="background:${c.hex}"></span>
+          <span>${c.label}</span>
+        </button>`
+      ).join('');
+
+      document.getElementById('acc-grid').innerHTML = ACC_LIST.map((a) =>
+        `<button class="opt-tile ${cfg.acc === a.id ? 'selected' : ''}" onclick="pickAccItem('${a.id}')">
+          <span style="font-size:18px">${a.icon}</span>
+          <span style="font-size:12px;font-weight:700">${a.name}</span>
+        </button>`
+      ).join('');
+    }
+
+    function pickTopItem(id) {
+      const c = appState[activeWardrobeChar];
+      c.top = id;
+      if (c.bottomKind === 'dress' && c.bottomId !== 'pleatedSkirt') c.bottomKind = 'pants';
+      saveState();
+      renderAllViews();
+    }
+
+    function pickPantsItem(id) {
+      const c = appState[activeWardrobeChar];
+      c.bottomKind = 'pants';
+      c.bottomId = id;
+      saveState();
+      renderAllViews();
+    }
+
+    function pickDressItem(id) {
+      const c = appState[activeWardrobeChar];
+      c.bottomKind = 'dress';
+      c.bottomId = id;
+      saveState();
+      renderAllViews();
+    }
+
+    function pickHairStyle(id) {
+      appState[activeWardrobeChar].hair = id;
+      saveState();
+      renderAllViews();
+    }
+
+    function pickHairSwatch(hex) {
+      appState[activeWardrobeChar].hairColor = hex;
+      saveState();
+      renderAllViews();
+    }
+
+    function pickAccItem(id) {
+      appState[activeWardrobeChar].acc = id;
+      saveState();
+      renderAllViews();
+    }
+
+    function matchBothOutfits() {
+      const src = appState[activeWardrobeChar];
+      const dstKey = activeWardrobeChar === 'sky' ? 'rocky' : 'sky';
+      const dst = appState[dstKey];
+      dst.top = src.top;
+      dst.bottomKind = src.bottomKind;
+      dst.bottomId = src.bottomId;
+      dst.acc = src.acc;
+      saveState();
+      renderAllViews();
+      showToast('تم تنسيق إطلالة متناغمة لـ Sky و Rocky 👯‍♀️');
+    }
+
+    function randomizeLook() {
+      const c = appState[activeWardrobeChar];
+      c.top = TOPS_LIST[Math.floor(Math.random() * TOPS_LIST.length)].id;
+      if (Math.random() > 0.45) {
+        c.bottomKind = 'pants';
+        c.bottomId = PANTS_LIST[Math.floor(Math.random() * PANTS_LIST.length)].id;
+      } else {
+        c.bottomKind = 'dress';
+        c.bottomId = DRESSES_LIST[Math.floor(Math.random() * DRESSES_LIST.length)].id;
+      }
+      c.hair = HAIRS_LIST[Math.floor(Math.random() * HAIRS_LIST.length)].id;
+      c.acc = ACC_LIST[Math.floor(Math.random() * ACC_LIST.length)].id;
+      saveState();
+      renderAllViews();
+      showToast('تم تنسيق إطلالة جديدة ✨');
+    }
+
+    function saveAndGoSalon() {
+      saveState();
+      showToast('تم حفظ الإطلالة بنجاح');
+      goPage('salon');
+    }
+
+    /* ================= منطق عالم المشي الواسع (5 مناطق) ================= */
+    const WALK_ZONES = {
+      beach: {
+        title: 'البحر والنجوم — نسيم البحر تحت النجوم المضيئة',
+        svg: `<svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%;height:100%">
+          <rect width="1000" height="310" fill="#09193b"/>
+          <circle cx="840" cy="85" r="36" fill="#fff2be"/>
+          <path d="M0,295 Q250,272 500,295 T1000,295 L1000,500 L0,500 Z" fill="#0d3b66"/>
+          <path d="M0,360 Q500,340 1000,362 L1000,500 L0,500 Z" fill="#3a2f2b"/>
+        </svg>`
+      },
+      restaurant: {
+        title: 'المطعم — جلسة راقية وطاولات مضيئة',
+        svg: `<svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%;height:100%">
+          <rect width="1000" height="360" fill="#1b121c"/>
+          <rect x="85" y="95" width="210" height="125" rx="16" fill="#2d1b2c" stroke="#ebc67a" stroke-width="2"/>
+          <rect x="705" y="95" width="210" height="125" rx="16" fill="#2d1b2c" stroke="#ebc67a" stroke-width="2"/>
+          <rect y="360" width="1000" height="140" fill="#2a171b"/>
+        </svg>`
+      },
+      garden: {
+        title: 'الحديقة — أزهار وممرات خضراء هادئة',
+        svg: `<svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%;height:100%">
+          <rect width="1000" height="350" fill="#0e2436"/>
+          <circle cx="140" cy="270" r="64" fill="#1b4d2e"/>
+          <circle cx="860" cy="270" r="68" fill="#1b4d2e"/>
+          <rect y="350" width="1000" height="150" fill="#193d26"/>
+          <text x="160" y="370" font-size="26">🌷</text>
+          <text x="780" y="370" font-size="26">🌸</text>
+        </svg>`
+      },
+      cats: {
+        title: 'مكان القطط — اضغطي على القطط لإطعامها',
+        svg: `<svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%;height:100%">
+          <rect width="1000" height="355" fill="#16142b"/>
+          <path d="M120,355 L120,210 Q200,155 280,210 L280,355 Z" fill="#282140" stroke="#ebc67a" stroke-width="2"/>
+          <rect y="355" width="1000" height="145" fill="#221c36"/>
+        </svg>`
+      },
+      market: {
+        title: 'الأسواق — واجهات متاجر وأضواء ليلية',
+        svg: `<svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%;height:100%">
+          <rect width="1000" height="355" fill="#11162a"/>
+          <rect x="75" y="105" width="215" height="250" rx="14" fill="#231b36" stroke="#f59bb5" stroke-width="2"/>
+          <rect x="392" y="105" width="215" height="250" rx="14" fill="#1a2942" stroke="#ebc67a" stroke-width="2"/>
+          <rect x="710" y="105" width="215" height="250" rx="14" fill="#2a1c2e" stroke="#f59bb5" stroke-width="2"/>
+          <rect y="355" width="1000" height="145" fill="#181c2e"/>
+        </svg>`
+      }
+    };
+
+    function setWalkZone(zoneKey) {
+      if (!WALK_ZONES[zoneKey]) return;
+      appState.walkZone = zoneKey;
+      saveState();
+      renderWalkView();
+      showToast('انتقلتما إلى منطقة: ' + zoneKey);
+    }
+
+    function setActiveMover(who) {
+      appState.mover = who;
+      saveState();
+      renderWalkView();
+      showToast('التحكم الآن بشخصية ' + (who === 'sky' ? 'Sky' : 'Rocky'));
+    }
+
+    function toggleHolding() {
+      appState.holding = !appState.holding;
+      if (appState.holding) {
+        const leader = appState[appState.mover];
+        const partner = appState[appState.mover === 'sky' ? 'rocky' : 'sky'];
+        partner.x = Math.min(86, Math.max(14, leader.x + (leader.x < 50 ? 11 : -11)));
+        partner.y = leader.y;
+      }
+      saveState();
+      renderWalkView();
+      showToast(appState.holding ? 'تم مسك اليد — سحب تلقائي مفعّل' : 'تم فلت اليد');
+    }
+
+    function nudgeWalk(dx, dy) {
+      const leaderKey = appState.mover;
+      const partnerKey = leaderKey === 'sky' ? 'rocky' : 'sky';
+      const leader = appState[leaderKey];
+      const partner = appState[partnerKey];
+
+      const prevX = leader.x;
+      const prevY = leader.y;
+      leader.x = Math.max(12, Math.min(88, leader.x + dx));
+      leader.y = Math.max(14, Math.min(48, leader.y + dy));
+
+      if (appState.holding) {
+        partner.x = Math.max(12, Math.min(88, partner.x + (leader.x - prevX)));
+        partner.y = Math.max(14, Math.min(48, partner.y + (leader.y - prevY)));
+      }
+      saveState();
+      renderWalkView();
+    }
+
+    function clickWalkStage(ev) {
+      const stage = document.getElementById('walk-stage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const pctX = ((ev.clientX - rect.left) / rect.width) * 100;
+      const fromBottom = ((rect.bottom - ev.clientY) / rect.height) * 100;
+
+      const leaderKey = appState.mover;
+      const partnerKey = leaderKey === 'sky' ? 'rocky' : 'sky';
+      const leader = appState[leaderKey];
+      const partner = appState[partnerKey];
+
+      const tx = Math.max(14, Math.min(86, pctX));
+      const ty = Math.max(14, Math.min(46, fromBottom));
+      leader.x = tx;
+      leader.y = ty;
+
+      if (appState.holding) {
+        partner.x = Math.max(12, Math.min(88, tx + (tx < 50 ? 11 : -11)));
+        partner.y = ty;
+      }
+      saveState();
+      renderWalkView();
+    }
+
+    function feedCatPet(name, icon) {
+      appState.love += 6;
+      saveState();
+      showToast('أطعمتِ القطة ' + name + ' ' + icon + ' (+6 ود)');
+    }
+
+    function renderWalkView() {
+      const zKey = appState.walkZone;
+      const zObj = WALK_ZONES[zKey] || WALK_ZONES.beach;
+
+      const desc = document.getElementById('walk-zone-desc');
+      if (desc) desc.textContent = zObj.title;
+
+      const bg = document.getElementById('walk-bg');
+      if (bg) bg.innerHTML = zObj.svg;
+
+      document.querySelectorAll('.zone-bar .nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-zone') === zKey);
+      });
+
+      const catsLayer = document.getElementById('walk-cats-layer');
+      if (catsLayer) {
+        catsLayer.innerHTML = zKey === 'cats'
+          ? `
+            <button class="cat-feeder-btn" style="left:20%;bottom:44px" onclick="event.stopPropagation();feedCatPet('لولو','🥛')"><span style="font-size:24px">🐈‍⬛</span><span>لولو • أطعمها</span></button>
+            <button class="cat-feeder-btn" style="left:76%;bottom:52px" onclick="event.stopPropagation();feedCatPet('بندق','🐟')"><span style="font-size:24px">🐱</span><span>بندق • أطعمه</span></button>
+            <button class="cat-feeder-btn" style="left:88%;bottom:34px" onclick="event.stopPropagation();feedCatPet('سكر','🧶')"><span style="font-size:24px">😺</span><span>سكر • أطعمه</span></button>
+          `
+          : '';
+      }
+
+      document.getElementById('ctrl-btn-sky')?.classList.toggle('active', appState.mover === 'sky');
+      document.getElementById('ctrl-btn-rocky')?.classList.toggle('active', appState.mover === 'rocky');
+
+      const hStatus = document.getElementById('walk-hand-status');
+      if (hStatus) hStatus.textContent = appState.holding ? '🤝 اليدان متماسكتان' : '👋 اليدان منفصلتان';
+
+      const hBtn = document.getElementById('hold-toggle-btn');
+      if (hBtn) hBtn.textContent = appState.holding ? '✋ فلت اليد' : '🤝 أمسك يدها';
+
+      const wSky = document.getElementById('walk-sky');
+      const wRocky = document.getElementById('walk-rocky');
+      if (wSky) {
+        wSky.style.left = appState.sky.x + '%';
+        wSky.style.bottom = appState.sky.y + 'px';
+      }
+      if (wRocky) {
+        wRocky.style.left = appState.rocky.x + '%';
+        wRocky.style.bottom = appState.rocky.y + 'px';
+      }
+
+      document.getElementById('svg-walk-sky').innerHTML = renderDollSVG('sky');
+      document.getElementById('svg-walk-rocky').innerHTML = renderDollSVG('rocky');
+    }
+
+    /* ================= صفحة مسك الأيدي بخمسة أصابع والرسم ================= */
+    const NAIL_COLORS = [
+      { label: 'شفاف لؤلؤي', hex: '#fff5f7' },
+      { label: 'وردي ناعم', hex: '#f9a8d4' },
+      { label: 'عنابي فخم', hex: '#9f1239' },
+      { label: 'ذهبي لامع', hex: '#facc15' },
+      { label: 'أسود أنيق', hex: '#1e293b' }
+    ];
+
+    function setHandPose(pose) {
+      appState.handPose = pose;
+      document.querySelectorAll('[data-pose]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-pose') === pose);
+      });
+      saveState();
+      renderHandsVector();
+    }
+
+    function toggleHandItem(key) {
+      appState.handItems[key] = !appState.handItems[key];
+      document.getElementById('item-' + key)?.classList.toggle('active', appState.handItems[key]);
+      saveState();
+      renderHandsVector();
+    }
+
+    function renderHandsVector() {
+      const layer = document.getElementById('hands-vector-layer');
+      if (!layer) return;
+
+      const nail = appState.nailColor;
+      const items = appState.handItems;
+
+      // رسم يد Sky بخمسة أصابع مفصلة (إبهام، سبابة، وسطى، بنصر، خنصر) ويد Rocky بخمسة أصابع مفصلة
+      const leftHand5Fingers = `
+        <path d="M18,256 L148,194 L208,140 C216,133 226,142 218,151 L186,178
+                 L242,146 C251,141 258,152 249,159 L202,188
+                 L258,168 C268,165 272,177 262,181 L212,202
+                 L262,193 C271,191 273,203 263,206 L210,220
+                 L240,231 C249,234 246,245 236,242 L184,232 L38,304 Z"
+              fill="#fbf0ed" stroke="#2c1512" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M168,196 Q188,204 198,216" fill="none" stroke="#d8b8b2" stroke-width="2" stroke-linecap="round"/>
+      `;
+
+      const rightHand5Fingers = `
+        <path d="M582,256 L452,194 L392,140 C384,133 374,142 382,151 L414,178
+                 L358,146 C349,141 342,152 351,159 L398,188
+                 L342,168 C332,165 328,177 338,181 L388,202
+                 L338,193 C329,191 327,203 337,206 L390,220
+                 L360,231 C351,234 354,245 364,242 L416,232 L562,304 Z"
+              fill="#f7e6e2" stroke="#2c1512" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M432,196 Q412,204 402,216" fill="none" stroke="#d8b8b2" stroke-width="2" stroke-linecap="round"/>
+      `;
+
+      let accOverlay = '';
+      if (items.starRing) {
+        accOverlay += `<circle cx="236" cy="188" r="5.5" fill="none" stroke="#facc15" stroke-width="3.2"/><circle cx="364" cy="188" r="5.5" fill="none" stroke="#facc15" stroke-width="3.2"/>`;
+      }
+      if (items.pearlRing) {
+        accOverlay += `<circle cx="228" cy="198" r="4.8" fill="#fffbeb" stroke="#ebc67a" stroke-width="2.2"/><circle cx="372" cy="198" r="4.8" fill="#fffbeb" stroke="#ebc67a" stroke-width="2.2"/>`;
+      }
+      if (items.bracelet) {
+        accOverlay += `<path d="M112,212 Q128,228 140,208" fill="none" stroke="#ebc67a" stroke-width="5"/><path d="M488,212 Q472,228 460,208" fill="none" stroke="#ebc67a" stroke-width="5"/>`;
+      }
+      if (items.thread) {
+        accOverlay += `<path d="M270,185 Q300,214 330,185" fill="none" stroke="#f43f5e" stroke-width="3.4"/>`;
+      }
+
+      const poseNote =
+        appState.handPose === 'pinky'
+          ? 'وعد الخنصر (5 أصابع لكل يد)'
+          : appState.handPose === 'heart'
+          ? 'نصف قلب ونصف قلب (5 أصابع لكل يد)'
+          : 'تشابك الأصابع (5 أصابع لكل يد)';
+
+      layer.innerHTML = `
+        <svg viewBox="0 0 600 360" style="width:100%;height:100%">
+          ${leftHand5Fingers}
+          ${rightHand5Fingers}
+          ${accOverlay}
+          <!-- طلاء الأظافر على أطراف الأصابع الخمسة -->
+          <ellipse cx="215" cy="145" rx="4.5" ry="2.5" fill="${nail}" stroke="#2c1512" stroke-width="1.1"/>
+          <ellipse cx="247" cy="152" rx="4.8" ry="2.6" fill="${nail}" stroke="#2c1512" stroke-width="1.1"/>
+          <ellipse cx="264" cy="173" rx="4.8" ry="2.6" fill="${nail}" stroke="#2c1512" stroke-width="1.1"/>
+          <ellipse cx="265" cy="199" rx="4.5" ry="2.5" fill="${nail}" stroke="#2c1512" stroke-width="1.1"/>
+          <ellipse cx="241" cy="236" rx="4.2" ry="2.4" fill="${nail}" stroke="#2c1512" stroke-width="1.1"/>
+
+          <ellipse cx="385" cy="145" rx="4.5" ry="2.5" fill="${nail}" stroke="#2c1512" stroke-width="1.1"/>
+          <ellipse cx="353" cy="152" rx="4.8" ry="2.6" fill="${nail}" stroke="#2c1512" stroke-width="1.1"/>
+          <ellipse cx="336" cy="173" rx="4.8" ry="2.6" fill="${nail}" stroke="#2c1512" stroke-width="1.1"/>
+          <ellipse cx="335" cy="199" rx="4.5" ry="2.5" fill="${nail}" stroke="#2c1512" stroke-width="1.1"/>
+          <ellipse cx="359" cy="236" rx="4.2" ry="2.4" fill="${nail}" stroke="#2c1512" stroke-width="1.1"/>
+
+          <text x="300" y="62" text-anchor="middle" fill="#fff0c2" font-size="18" font-weight="bold">${poseNote}</text>
+          <text x="72" y="132" fill="#ebc67a" font-family="Georgia, serif" font-size="19" font-weight="bold">Sky</text>
+          <text x="495" y="132" fill="#f59bb5" font-family="Georgia, serif" font-size="19" font-weight="bold">Rocky</text>
+        </svg>
+      `;
+    }
+
+    function initHandCanvasAndSwatches() {
+      const swContainer = document.getElementById('nail-swatches');
+      if (swContainer) {
+        swContainer.innerHTML = NAIL_COLORS.map((n) =>
+          `<button class="swatch-btn ${appState.nailColor === n.hex ? 'selected' : ''}" onclick="pickNailColor('${n.hex}')">
+            <span class="swatch-dot" style="background:${n.hex}"></span>
+            <span>${n.label}</span>
+          </button>`
+        ).join('');
+      }
+
+      const canvas = document.getElementById('hand-canvas');
+      if (!canvas) return;
+      const box = canvas.parentElement;
+      canvas.width = box.clientWidth || 600;
+      canvas.height = box.clientHeight || 360;
+
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+
+      function pos(e) {
+        const r = canvas.getBoundingClientRect();
+        const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+        return {
+          x: ((pt.clientX - r.left) / r.width) * canvas.width,
+          y: ((pt.clientY - r.top) / r.height) * canvas.height
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        drawing = true;
+        const p = pos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        const p = pos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = '#fff0c2';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      });
+
+      window.addEventListener('pointerup', () => {
+        drawing = false;
+      });
+    }
+
+    function pickNailColor(hex) {
+      appState.nailColor = hex;
+      saveState();
+      initHandCanvasAndSwatches();
+      renderHandsVector();
+    }
+
+    function stampOnHand(em) {
+      const canvas = document.getElementById('hand-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.font = '26px serif';
+      ctx.fillText(em, canvas.width * (0.35 + Math.random() * 0.3), canvas.height * (0.45 + Math.random() * 0.2));
+    }
+
+    function clearHandCanvas() {
+      const canvas = document.getElementById('hand-canvas');
+      if (!canvas) return;
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    /* ================= صفحة النجوم ================= */
+    function readStarMsg(msg) {
+      const box = document.getElementById('star-quote-box');
+      if (box) box.textContent = msg;
+      appState.love += 3;
+      saveState();
+    }
+
+    function launchShootingStar() {
+      const stage = document.getElementById('star-stage');
+      if (!stage) return;
+      const el = document.createElement('div');
+      el.className = 'shooting-line';
+      el.style.left = (45 + Math.random() * 40) + '%';
+      el.style.top = (10 + Math.random() * 25) + '%';
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+      showToast('شهاب لامع مرّ في سماء البحر 🌠');
+    }
+
+    /* ================= الألعاب والرسائل ================= */
+    let catchScore = 0;
+    let catchTimer = null;
+
+    function startStarCatchGame() {
+      const arena = document.getElementById('catch-arena');
+      if (!arena) return;
+      clearInterval(catchTimer);
+      catchScore = 0;
+      document.getElementById('catch-score').textContent = '0';
+      arena.innerHTML = '';
+
+      let ticks = 0;
+      catchTimer = setInterval(() => {
+        ticks++;
+        if (ticks > 22) {
+          clearInterval(catchTimer);
+          showToast('انتهت الجولة! جمعتِ ' + catchScore + ' نقاط');
+          return;
+        }
+        const star = document.createElement('button');
+        star.textContent = '⭐';
+        star.style.cssText =
+          'position:absolute;background:none;border:none;font-size:24px;cursor:pointer;top:' +
+          (12 + Math.random() * 72) +
+          '%;left:' +
+          (8 + Math.random() * 82) +
+          '%';
+        star.onclick = () => {
+          catchScore += 5;
+          appState.love += 2;
+          document.getElementById('catch-score').textContent = String(catchScore);
+          saveState();
+          star.remove();
+        };
+        arena.appendChild(star);
+        setTimeout(() => star.remove(), 1400);
+      }, 650);
+    }
+
+    const MEM_ICONS = ['💛', '⭐', '🌸', '🌙', '💛', '⭐', '🌸', '🌙'];
+    let memFlipped = [];
+    let memLock = false;
+
+    function initMemoryGame() {
+      const grid = document.getElementById('memory-grid');
+      if (!grid) return;
+      const deck = [...MEM_ICONS].sort(() => Math.random() - 0.5);
+      memFlipped = [];
+      memLock = false;
+
+      grid.innerHTML = deck.map((sym, idx) =>
+        `<button class="mem-card" data-sym="${sym}" data-idx="${idx}" onclick="flipMemCard(this)">؟</button>`
+      ).join('');
+    }
+
+    function flipMemCard(btn) {
+      if (memLock || btn.classList.contains('revealed') || memFlipped.includes(btn)) return;
+      btn.textContent = btn.getAttribute('data-sym');
+      btn.classList.add('revealed');
+      memFlipped.push(btn);
+
+      if (memFlipped.length === 2) {
+        memLock = true;
+        const [a, b] = memFlipped;
+        if (a.getAttribute('data-sym') === b.getAttribute('data-sym')) {
+          appState.love += 5;
+          saveState();
+          memFlipped = [];
+          memLock = false;
+        } else {
+          setTimeout(() => {
+            a.textContent = '؟';
+            b.textContent = '؟';
+            a.classList.remove('revealed');
+            b.classList.remove('revealed');
+            memFlipped = [];
+            memLock = false;
+          }, 650);
+        }
+      }
+    }
+
+    function addSharedNote() {
+      const senderEl = document.getElementById('note-sender');
+      const inputEl = document.getElementById('note-text');
+      if (!senderEl || !inputEl) return;
+      const txt = inputEl.value.trim();
+      if (!txt) return;
+
+      appState.notes.unshift({
+        from: senderEl.value,
+        text: txt,
+        time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+      });
+      inputEl.value = '';
+      saveState();
+      renderNotesList();
+      showToast('تم حفظ الرسالة لصديقتكِ 💌');
+    }
+
+    function renderNotesList() {
+      const list = document.getElementById('notes-list');
+      if (!list) return;
+      list.innerHTML = appState.notes.map((n) =>
+        `<div class="note-item">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gold-light);font-weight:700">
+            <span class="en-name">${n.from}</span>
+            <span>${n.time}</span>
+          </div>
+          <div style="margin-top:4px;font-size:13.5px">${n.text}</div>
+        </div>`
+      ).join('');
+    }
+
+    /* ================= دعم لوحة المفاتيح للمشي ================= */
+    window.addEventListener('keydown', (e) => {
+      const walkActive = document.getElementById('view-walk')?.classList.contains('active');
+      if (!walkActive) return;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') nudgeWalk(5, 0);
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') nudgeWalk(-5, 0);
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') nudgeWalk(0, 4);
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') nudgeWalk(0, -4);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initHandCanvasAndSwatches();
+      initMemoryGame();
+      renderAllViews();
+    });
+  </script>
+</body>
+</html>
