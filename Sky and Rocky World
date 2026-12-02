@@ -1,0 +1,4818 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky and Rocky World</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #060914;
+      --panel-bg: rgba(16, 23, 46, 0.96);
+      --gold: #f6c86e;
+      --rose: #ff7597;
+      --mint: #7ef2dc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(126, 242, 220, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 15%, rgba(255, 117, 151, 0.12), transparent 42%),
+        linear-gradient(180deg, #0b1228 0%, var(--bg-deep) 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding-bottom: 88px;
+      overflow-x: hidden;
+    }
+
+    .en-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 800;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    .lux-panel {
+      background: var(--panel-bg);
+      border: 1px solid rgba(246, 200, 110, 0.28);
+      border-radius: 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.52);
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      padding: 8px 13px;
+      border-radius: 13px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #f6c86e, #ffe5a8);
+      color: #090e1d;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(246, 200, 110, 0.3);
+    }
+
+    .rose-btn {
+      background: linear-gradient(135deg, #ff7597, #ffa3ba);
+      color: #160910;
+      border-color: transparent;
+    }
+
+    .page-view {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      margin: 0 auto;
+      border-radius: 16px;
+    }
+
+    .walk-stage.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw;
+      height: 100dvh;
+      border-radius: 0;
+      border: none;
+      margin: 0;
+      padding: 8px;
+      background: #050914;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .walk-stage.is-fullscreen #walkCanvas {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      max-height: calc(100dvh - 152px);
+      object-fit: contain;
+    }
+
+    .hud-btn {
+      min-width: 52px;
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(246, 200, 110, 0.35);
+      color: #fff;
+      user-select: none;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .hud-btn:active,
+    .hud-btn.pressed {
+      background: #f6c86e;
+      color: #090e1d;
+      transform: scale(0.95);
+    }
+
+    .arrow-pad-btn {
+      width: 54px;
+      height: 46px;
+      border-radius: 14px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(246, 200, 110, 0.16);
+      border: 1.5px solid rgba(246, 200, 110, 0.55);
+      color: #fff8dc;
+      user-select: none;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .arrow-pad-btn:active,
+    .arrow-pad-btn.pressed {
+      background: #f6c86e;
+      color: #090e1d;
+      transform: scale(0.94);
+    }
+
+    .subscene-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(4, 7, 18, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .subscene-modal.open {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شريط التنقل العلوي -->
+  <header class="sticky top-0 z-50 bg-[#080d1d]/95 backdrop-blur-md border-b border-amber-300/25 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="text-lg font-black text-amber-200 flex items-center gap-1.5">
+        <span>✦</span>
+        <span class="en-name text-amber-300">Sky and Rocky World</span>
+      </div>
+
+      <nav class="flex flex-wrap gap-1.5" id="topNav" aria-label="التنقل العلوي">
+        <button type="button" data-page="salon" class="nav-btn active">🏰 الصالون</button>
+        <button type="button" data-page="wardrobe-sky" class="nav-btn">👗 إطلالة <span class="en-name">Sky</span></button>
+        <button type="button" data-page="wardrobe-rocky" class="nav-btn">🎀 إطلالة <span class="en-name">Rocky</span></button>
+        <button type="button" data-page="hands" class="nav-btn">🖐️ نمسك يد بعض</button>
+        <button type="button" data-page="stars" class="nav-btn">🌌 نتفرج على النجوم</button>
+        <button type="button" data-page="walk" class="nav-btn">🗺️ نتمشى سوا</button>
+        <button type="button" data-page="games" class="nav-btn">🎮 ألعابنا ورسائلنا</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 mt-5">
+
+    <!-- 1. الصالون الرئيسي -->
+    <section id="page-salon" class="page-view active">
+      <div class="lux-panel p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-amber-200">
+              الصالون الرئيسي — <span class="en-name">Sky</span> و <span class="en-name">Rocky</span>
+            </h1>
+            <p class="text-slate-300 text-sm">اضغطي في أي مكان داخل الصالون لتحريكهما، أو قدّمي لهما الحلوى، أو انتقلي لأي قسم</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="navigateTo('walk')" class="nav-btn active">🗺️ نتمشى سوا</button>
+            <button type="button" onclick="navigateTo('wardrobe-sky')" class="nav-btn">👗 خزانة <span class="en-name">Sky</span></button>
+            <button type="button" onclick="navigateTo('wardrobe-rocky')" class="nav-btn">🎀 خزانة <span class="en-name">Rocky</span></button>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-b from-[#172347] to-[#0a1024] border border-amber-300/25 rounded-2xl p-3 sm:p-4 text-center">
+          <canvas id="salonCanvas" width="860" height="440" class="cursor-pointer"></canvas>
+
+          <div class="flex flex-wrap justify-center gap-2 mt-4">
+            <button type="button" id="btnSalonStrawberry" onclick="toggleSalonAction('strawberry', 'فراولة طازجة 🍓')" class="nav-btn">🍓 إطعام فراولة: تشغيل</button>
+            <button type="button" id="btnSalonKiss" onclick="toggleSalonAction('kiss', 'قبلة لطيفة 💋')" class="nav-btn">💋 إعطاء قبلة: تشغيل</button>
+            <button type="button" id="btnSalonHug" onclick="toggleSalonAction('hug', 'عناق دافئ 🤗')" class="nav-btn rose-btn">🤗 عناق: تشغيل</button>
+            <button type="button" onclick="toggleSalonMessageComposer()" class="nav-btn active">💌 رسالة ظاهرة</button>
+            <button type="button" onclick="navigateTo('stars')" class="nav-btn">🌌 نتفرج على النجوم</button>
+          </div>
+
+          <div id="salonMessageComposer" class="hidden mt-3 bg-slate-950/85 border border-amber-300/30 rounded-2xl p-3 max-w-xl mx-auto text-right space-y-2">
+            <div class="flex flex-wrap gap-2">
+              <input id="salonMsgAuthor" type="text" placeholder="من المرسل؟ (Sky أو Rocky)" class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-white text-xs" />
+              <input id="salonMsgText" type="text" placeholder="اكتبي رسالتكما الظاهرة في الصالون..." class="flex-[2] min-w-[200px] px-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-white text-xs" />
+              <button type="button" onclick="publishSalonVisibleMessage()" class="nav-btn active text-xs">إظهار وحفظ</button>
+              <button type="button" onclick="clearSalonVisibleMessage()" class="nav-btn rose-btn text-xs">حذف</button>
+            </div>
+          </div>
+
+          <div id="salonMsg" class="mt-3 py-2.5 px-4 rounded-xl bg-teal-400/10 border border-teal-300/30 text-teal-200 text-sm font-bold">
+            أهلاً بكما في الصالون! اضغطي في أي مكان لتحريك <span class="en-name">Sky</span> و <span class="en-name">Rocky</span>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. خزانة الملابس والشعر -->
+    <section id="page-wardrobe" class="page-view">
+      <div class="lux-panel p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 id="wardrobeTitle" class="text-xl sm:text-2xl font-black text-amber-200">خزانة الملابس والشعر</h2>
+            <p class="text-slate-300 text-sm">بدّلي بين <span class="en-name">Sky</span> و <span class="en-name">Rocky</span> ونسّقي البلايز، البنطلونات، التنانير والفساتين، الشعر، ولون الشعر</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btnPickSky" onclick="navigateTo('wardrobe-sky')" class="nav-btn"><span class="en-name">Sky</span></button>
+            <button type="button" id="btnPickRocky" onclick="navigateTo('wardrobe-rocky')" class="nav-btn"><span class="en-name">Rocky</span></button>
+            <button type="button" onclick="navigateTo('salon')" class="nav-btn active">🏰 العودة للصالون</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 bg-gradient-to-b from-[#172347] to-[#0a1024] border border-amber-300/25 rounded-2xl p-4 text-center">
+            <canvas id="wardrobeCanvas" width="360" height="470"></canvas>
+            <div class="flex flex-wrap justify-center gap-2 mt-3">
+              <button type="button" onclick="applyTwinLook()" class="nav-btn rose-btn">✨ تنسيق متناغم سوا</button>
+              <button type="button" onclick="resetOriginalLook()" class="nav-btn">↩️ الإطلالة الأصلية</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="text-amber-200 font-bold text-sm mb-2">اختاري القسم:</div>
+            <div class="flex flex-wrap gap-2 mb-4" id="wardrobeCatTabs">
+              <button type="button" data-cat="tops" class="nav-btn active">👚 البلايز</button>
+              <button type="button" data-cat="bottoms" class="nav-btn">👖 البنطلونات</button>
+              <button type="button" data-cat="dresses" class="nav-btn">👗 التنانير والفساتين</button>
+              <button type="button" data-cat="hair" class="nav-btn">💇‍♀️ الشعر</button>
+              <button type="button" data-cat="hairColor" class="nav-btn">🎨 لون الشعر</button>
+            </div>
+
+            <div id="wardrobeItemsGrid" class="flex flex-wrap gap-2 mb-4"></div>
+
+            <div id="wardrobeMsg" class="py-2.5 px-4 rounded-xl bg-teal-400/10 border border-teal-300/30 text-teal-200 text-sm font-bold text-center">
+              اختاري أي قطعة أو تسريحة لتظهر فوراً على الشخصية.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. نمسك يد بعض -->
+    <section id="page-hands" class="page-view">
+      <div class="lux-panel p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-amber-200">نمسك يد بعض — وضعيات المسكة والرسم</h2>
+            <p class="text-slate-300 text-sm">اختاري وضعية تلامس اليدين بخمسة أصابع، وأضيفي الخواتم وطلاء الأظافر والأختام أو ارسمي بحرية</p>
+          </div>
+          <button type="button" onclick="navigateTo('salon')" class="nav-btn active">🏰 العودة للصالون</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+          <div class="bg-gradient-to-b from-[#172347] to-[#0a1024] border border-amber-300/25 rounded-2xl p-4 text-center">
+            <canvas id="handsCanvas" width="480" height="410" class="cursor-crosshair touch-none"></canvas>
+            <div class="flex flex-wrap justify-center gap-2 mt-3">
+              <button type="button" onclick="addStamp('★')" class="nav-btn">★ ختم نجمة</button>
+              <button type="button" onclick="addStamp('♥')" class="nav-btn">♥ ختم قلب</button>
+              <button type="button" onclick="clearHandArt()" class="nav-btn rose-btn">🧹 مسح الرسم</button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <div class="text-amber-200 font-bold text-sm mb-2">وضعية المسكة بين اليدين:</div>
+              <div class="flex flex-wrap gap-2" id="gripTabs"></div>
+            </div>
+
+            <div>
+              <div class="text-rose-300 font-bold text-sm mb-2">الخواتم والأساور:</div>
+              <div class="flex flex-wrap gap-2" id="ringTabs"></div>
+            </div>
+
+            <div>
+              <div class="text-teal-300 font-bold text-sm mb-2">لون طلاء الأظافر (خمسة أصابع لكل يد):</div>
+              <div class="flex flex-wrap gap-2" id="nailTabs"></div>
+            </div>
+
+            <div id="handsMsg" class="py-2.5 px-4 rounded-xl bg-teal-400/10 border border-teal-300/30 text-teal-200 text-sm font-bold text-center">
+              اسحبي على اليدين للرسم أو اختاري وضعية المسكة.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. نتفرج على النجوم -->
+    <section id="page-stars" class="page-view">
+      <div class="lux-panel p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-amber-200">
+              نتفرج على النجوم — <span class="en-name">Sky</span> و <span class="en-name">Rocky</span> أمام البحر
+            </h2>
+            <p class="text-slate-300 text-sm">جلوس واضح أمام البحر تحت سماء مليئة بالنجوم — اضغطي على السماء أو البحر لقراءة رسالة ليلية</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="navigateTo('walk')" class="nav-btn">🗺️ العودة للشارع</button>
+            <button type="button" onclick="navigateTo('salon')" class="nav-btn active">🏰 الصالون</button>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-b from-[#081028] to-[#040712] border border-amber-300/25 rounded-2xl p-3 sm:p-4 text-center">
+          <canvas id="starsCanvas" width="860" height="440" class="cursor-pointer"></canvas>
+
+          <div class="flex flex-wrap justify-center gap-2 mt-4">
+            <button type="button" onclick="launchShootingStar()" class="nav-btn active">🌠 إطلاق شهاب</button>
+            <button type="button" onclick="toggleConstellations()" class="nav-btn">✦ خطوط النجوم</button>
+            <button type="button" id="wiredHeadphonesBtn" onclick="toggleWiredHeadphones()" class="nav-btn">🎧 سماعة سلك: متصلة</button>
+            <button type="button" id="casPlayToggleBtn" onclick="toggleCasPlayback()" class="nav-btn rose-btn">▶️ تشغيل أغنية CAS</button>
+            <button type="button" onclick="navigateTo('walk')" class="nav-btn">🚶‍♀️ نكمل المشي</button>
+          </div>
+
+          <!-- مسجل أغاني CAS وسماعات السلك عند البحر والنجوم -->
+          <div id="casBeachPlayer" class="mt-4 bg-slate-900/85 border border-amber-300/30 rounded-2xl p-3.5 text-right max-w-2xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="text-xs sm:text-sm font-extrabold text-amber-300">
+                🎵 مسجل <span class="en-name">CAS</span> بسماعة سلك
+              </div>
+              <div id="casNowPlayingBadge" class="text-xs font-bold text-teal-200 bg-teal-400/10 border border-teal-300/25 px-3 py-1 rounded-full">
+                الأغنية المختارة: Keep Loving You — سماعة سلك متصلة
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-3" id="casTrackButtons">
+              <button type="button" data-cas-idx="0" onclick="selectAndPlayCasTrack(0)" class="nav-btn active text-xs">♪ Keep Loving You</button>
+            </div>
+
+            <div class="mb-3 flex flex-wrap items-center justify-center gap-2 text-xs">
+              <label for="casLocalAudioInput" class="nav-btn cursor-pointer">📂 اختيار ملف صوتي من الجهاز</label>
+              <input id="casLocalAudioInput" type="file" accept="audio/*" class="hidden" onchange="loadCustomCasAudioFile(event)" />
+              <input id="casAudioUrlInput" type="url" placeholder="أو ضعي رابط صوتي مباشر (.mp3) هنا..." class="px-3 py-1.5 rounded-xl bg-slate-950/90 border border-white/15 text-white text-xs w-56 sm:w-64" />
+              <button type="button" onclick="applyCustomCasUrl()" class="nav-btn active text-xs">🔗 حفظ وتشغيل</button>
+            </div>
+
+            <audio id="casRealAudioElement" controls preload="metadata" class="w-full mb-2.5 rounded-xl" onplay="handleRealAudioPlay()" onpause="handleRealAudioPause()" onended="handleRealAudioPause()" ontimeupdate="handleRealAudioTimeUpdate()" onerror="handleRealAudioError()"></audio>
+
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span id="casAudioStatus">أضيفي ملفاً صوتياً أو رابطاً للأغنية لسماع صوتها الحقيقي</span>
+              <span id="casTimerLabel" class="font-mono text-amber-200">00:00</span>
+            </div>
+          </div>
+
+          <div id="starsMsg" class="mt-3 py-2.5 px-4 rounded-xl bg-indigo-400/10 border border-indigo-300/30 text-amber-200 text-sm font-bold">
+            سماء صافية مليئة بالنجوم فوق البحر — اضغطي في أي مكان لقراءة رسالة لـ <span class="en-name">Sky</span> و <span class="en-name">Rocky</span>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. نتمشى سوا (شارع واسع بوضع ملء الشاشة) -->
+    <section id="page-walk" class="page-view">
+      <div class="lux-panel p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-amber-200">
+              نتمشى سوا — شارع واسع ومناطق متعددة
+            </h2>
+            <p class="text-slate-300 text-xs sm:text-sm">أشجار، ورود، سيارات، سماء نجوم، والأسواق والحديقة والمطاعم وركن القطط والبحر والبيت</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="fsToggleBtn" onclick="toggleWalkFullscreen()" class="nav-btn active">⛶ ملء الشاشة (وضع أفقي)</button>
+            <button type="button" onclick="navigateTo('salon')" class="nav-btn">🏰 الصالون</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 mb-3" id="zoneTabs">
+          <button type="button" data-zone="market" class="nav-btn active">🛍️ الأسواق</button>
+          <button type="button" data-zone="park" class="nav-btn">🌷 الحديقة</button>
+          <button type="button" data-zone="restaurant" class="nav-btn">🍽️ المطاعم</button>
+          <button type="button" data-zone="cats" class="nav-btn">🐱 مكان القطط</button>
+          <button type="button" data-zone="beach" class="nav-btn">🌊 البحر والنجوم</button>
+          <button type="button" data-zone="house" class="nav-btn">🏡 البيت</button>
+        </div>
+
+        <div id="walkStageFrame" class="walk-stage bg-gradient-to-b from-[#132245] to-[#080d1d] border border-amber-300/25 rounded-2xl p-2.5 sm:p-3">
+          <!-- شريط أزرار صغيرة أعلى الشاشة للطقس والليل والنجوم -->
+          <div id="topWeatherBar" class="flex flex-wrap items-center justify-center gap-1.5 mb-2" aria-label="أزرار الطقس والليل والنجوم">
+            <button type="button" id="weatherBtnRain" onclick="setWalkWeather('rain')" class="hud-btn text-xs">🌧️ تشغيل المطر</button>
+            <button type="button" id="weatherBtnSun" onclick="setWalkWeather('sun')" class="hud-btn text-xs">☀️ ظهور الشمس</button>
+            <button type="button" id="weatherBtnMoonStars" onclick="setWalkWeather('moon_stars')" class="hud-btn text-xs active">🌙 ظهور القمر الليل النجوم</button>
+          </div>
+
+          <canvas id="walkCanvas" width="960" height="480" class="cursor-pointer"></canvas>
+
+          <div class="mt-2.5 pt-2 border-t border-white/10 space-y-2">
+            <!-- لوحتا تحكم بالاتجاهات مع اسم كل شخصية -->
+            <div id="coopControlsPanel" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-white/5 border border-amber-300/20 rounded-xl p-2">
+              <div class="text-center space-y-1">
+                <div class="text-xs font-extrabold text-amber-300"><span class="en-name">Sky</span></div>
+                <div class="flex items-center justify-center gap-1.5">
+                  <button type="button" id="skyPadRight" class="arrow-pad-btn" aria-label="Sky يمين">→</button>
+                  <button type="button" id="skyPadUp" class="arrow-pad-btn" aria-label="Sky قفز">↑</button>
+                  <button type="button" id="skyPadDown" class="arrow-pad-btn" aria-label="Sky نزول">↓</button>
+                  <button type="button" id="skyPadLeft" class="arrow-pad-btn" aria-label="Sky يسار">←</button>
+                </div>
+              </div>
+              <div class="text-center space-y-1">
+                <div class="text-xs font-extrabold text-rose-300"><span class="en-name">Rocky</span></div>
+                <div class="flex items-center justify-center gap-1.5">
+                  <button type="button" id="rockyPadRight" class="arrow-pad-btn" aria-label="Rocky يمين">→</button>
+                  <button type="button" id="rockyPadUp" class="arrow-pad-btn" aria-label="Rocky قفز">↑</button>
+                  <button type="button" id="rockyPadDown" class="arrow-pad-btn" aria-label="Rocky نزول">↓</button>
+                  <button type="button" id="rockyPadLeft" class="arrow-pad-btn" aria-label="Rocky يسار">←</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- أزرار الأماكن والأنشطة تظهر فقط عند الوصول للمنطقة وتختفي عند الابتعاد -->
+            <div id="proximityActionsRow" class="flex flex-wrap items-center justify-center gap-1.5 min-h-[38px]">
+              <button type="button" id="btnHoldHand" onclick="toggleHoldHands()" class="hud-btn">🤝 مسك اليد والمشي معاً</button>
+              <button type="button" id="btnReleaseHand" onclick="releaseHands()" class="hud-btn rose-btn hidden">✋ فلت اليد</button>
+              <button type="button" id="btnKickBallContext" onclick="kickBallToPartner()" class="hud-btn hidden">⚽ شوت الكرة</button>
+              <button type="button" id="ctxBtnPark" onclick="openPlaceModal('park')" class="hud-btn rose-btn hidden">الانتقال للحديقة</button>
+              <button type="button" id="ctxBtnRestaurant" onclick="openPlaceModal('restaurant')" class="hud-btn rose-btn hidden">الانتقال للمطعم</button>
+              <button type="button" id="ctxBtnMarket" onclick="openPlaceModal('market')" class="hud-btn rose-btn hidden">الانتقال للسوق</button>
+              <button type="button" id="ctxBtnHouse" onclick="openPlaceModal('house')" class="hud-btn rose-btn hidden">الانتقال للبيت</button>
+              <button type="button" id="ctxBtnBeachStars" onclick="navigateTo('stars')" class="hud-btn rose-btn hidden">الانتقال للبحر والنجوم</button>
+              <button type="button" id="ctxBtnCatChicken" onclick="dropCatFood('chicken')" class="hud-btn hidden">🍗 تأكيل القطط دجاج</button>
+              <button type="button" id="ctxBtnCatMeat" onclick="dropCatFood('meat')" class="hud-btn hidden">🥩 تأكيل القطط لحم</button>
+            </div>
+
+            <div id="walkMsg" class="py-1.5 px-3 rounded-xl bg-teal-400/10 border border-teal-300/25 text-teal-200 text-xs sm:text-sm font-bold text-center">
+              تتحرك <span class="en-name">Sky</span> و <span class="en-name">Rocky</span> عبر أسهم الاتجاهات الخاصة بكل واحدة أو عبر لوحة المفاتيح.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ألعابنا ورسائلنا -->
+    <section id="page-games" class="page-view">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="lux-panel p-5">
+          <h2 class="text-xl font-black text-amber-200 mb-2">⭐ لعبة صيد النجوم</h2>
+          <p class="text-slate-300 text-sm mb-3">اضغطي على النجمة الذهبية لجمع النقاط</p>
+          <div class="bg-[#0b1228] border border-amber-300/25 rounded-2xl p-3 text-center">
+            <canvas id="catchCanvas" width="440" height="260" class="cursor-pointer"></canvas>
+            <div class="mt-3 flex justify-center gap-2">
+              <button type="button" onclick="resetCatchGame()" class="nav-btn active">إعادة اللعبة</button>
+            </div>
+            <div id="catchScoreBox" class="mt-2 py-2 px-3 rounded-xl bg-teal-400/10 text-teal-200 font-bold text-sm">
+              النقاط: 0
+            </div>
+          </div>
+        </div>
+
+        <div class="lux-panel p-5">
+          <h2 class="text-xl font-black text-amber-200 mb-2">💌 رسائلنا لبعض</h2>
+          <input id="noteAuthor" type="text" placeholder="اسمك (مثال: Sky أو Rocky)" class="w-full mb-2.5 px-3.5 py-2.5 rounded-xl bg-[#090f22] border border-white/15 text-white text-sm" />
+          <textarea id="noteBody" rows="3" placeholder="اكتبي رسالتك هنا..." class="w-full mb-2.5 px-3.5 py-2.5 rounded-xl bg-[#090f22] border border-white/15 text-white text-sm"></textarea>
+          <button type="button" onclick="saveNewNote()" class="nav-btn active">حفظ الرسالة</button>
+          <div id="notesList" class="mt-4 space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- نافذة المطعم الداخلي (المنيو + الطاقة + تأكيل بعض باليد) -->
+  <div id="modal-restaurant" class="subscene-modal">
+    <div class="lux-panel max-w-4xl w-full p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="text-lg sm:text-xl font-black text-amber-200">🍽️ داخل المطعم — جلوس، منيو، طاقة، وتأكيل باليد</h3>
+        <button type="button" onclick="closePlaceModal('restaurant')" class="nav-btn rose-btn">✕ خروج للشارع</button>
+      </div>
+
+      <!-- مؤشر الطاقة لكل من Sky و Rocky -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <div class="bg-white/5 border border-amber-300/20 rounded-xl p-2.5">
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>طاقة <span class="en-name text-amber-300">Sky</span></span>
+            <span id="skyEnergyLabel">80%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="skyEnergyBar" class="h-full bg-gradient-to-r from-amber-300 to-emerald-300 transition-all duration-300" style="width:80%"></div>
+          </div>
+        </div>
+        <div class="bg-white/5 border border-rose-300/20 rounded-xl p-2.5">
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>طاقة <span class="en-name text-rose-300">Rocky</span></span>
+            <span id="rockyEnergyLabel">80%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="rockyEnergyBar" class="h-full bg-gradient-to-r from-rose-400 to-amber-200 transition-all duration-300" style="width:80%"></div>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="restaurantCanvas" width="780" height="320"></canvas>
+
+      <!-- المنيو وتأكيل بعض باليد -->
+      <div class="flex flex-wrap justify-center gap-2 mt-3">
+        <button type="button" onclick="eatMenuDish('دجاج', '🍗', 14)" class="nav-btn active">🍗 دجاج</button>
+        <button type="button" onclick="eatMenuDish('لحم', '🥩', 16)" class="nav-btn">🥩 لحم</button>
+        <button type="button" onclick="eatMenuDish('ببسي', '🥤', 8)" class="nav-btn">🥤 ببسي</button>
+        <button type="button" onclick="eatMenuDish('بطاطس', '🍟', 11)" class="nav-btn">🍟 بطاطس</button>
+        <button type="button" onclick="eatMenuDish('محاشي', '🍲', 15)" class="nav-btn">🍲 محاشي</button>
+        <button type="button" onclick="handFeedEachOther()" class="nav-btn rose-btn">🤝 تأكيل بعض باليد</button>
+      </div>
+
+      <div id="restaurantMsg" class="mt-3 py-2 px-3 rounded-xl bg-teal-400/10 text-teal-200 text-sm font-bold text-center">
+        <span class="en-name">Sky</span> و <span class="en-name">Rocky</span> جالستان على الطاولة — اختاري من المنيو أو اضغطي «تأكيل بعض باليد»!
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة السوق الداخلي -->
+  <div id="modal-market" class="subscene-modal">
+    <div class="lux-panel max-w-3xl w-full p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg sm:text-xl font-black text-amber-200">🛍️ داخل السوق — تسوّق الملابس</h3>
+        <button type="button" onclick="closePlaceModal('market')" class="nav-btn rose-btn">✕ خروج للشارع</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+        <div class="bg-[#0c142e] border border-white/10 rounded-2xl p-3 text-center">
+          <canvas id="shopPreviewCanvas" width="320" height="310"></canvas>
+          <div class="flex justify-center gap-2 mt-2">
+            <button type="button" id="shopWhoSky" onclick="setShopTarget('sky')" class="nav-btn active"><span class="en-name">Sky</span></button>
+            <button type="button" id="shopWhoRocky" onclick="setShopTarget('rocky')" class="nav-btn"><span class="en-name">Rocky</span></button>
+          </div>
+        </div>
+        <div>
+          <div class="text-amber-200 font-bold text-sm mb-2">اختاري قطعة ملابس لإلباسها فوراً:</div>
+          <div id="shopCatalogButtons" class="flex flex-wrap gap-2"></div>
+          <div id="shopMsg" class="mt-3 py-2 px-3 rounded-xl bg-teal-400/10 text-teal-200 text-sm font-bold text-center">
+            اختاري فستاناً أو تنورة أو بلوزة أو بنطالاً لتجربته على الشخصية.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الحديقة الداخلية (زحليقة ومراجيح وكرة) -->
+  <div id="modal-park" class="subscene-modal">
+    <div class="lux-panel max-w-3xl w-full p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg sm:text-xl font-black text-amber-200">🌷 داخل الحديقة — الزحليقة، المراجيح، والكرة</h3>
+        <button type="button" onclick="closePlaceModal('park')" class="nav-btn rose-btn">✕ خروج للشارع</button>
+      </div>
+      <canvas id="parkIndoorCanvas" width="760" height="340"></canvas>
+      <div class="flex flex-wrap justify-center gap-2 mt-3">
+        <button type="button" id="parkActorSky" onclick="setParkActor('sky')" class="nav-btn active">تحكم بـ <span class="en-name">Sky</span></button>
+        <button type="button" id="parkActorRocky" onclick="setParkActor('rocky')" class="nav-btn">تحكم بـ <span class="en-name">Rocky</span></button>
+        <button type="button" id="parkLinkHandsBtn" onclick="toggleParkLinkHands()" class="nav-btn">🤝 مسك اليد بالحديقة</button>
+        <button type="button" onclick="climbSlideStep()" class="nav-btn rose-btn">🪜 اصعد للزحليقة</button>
+        <button type="button" onclick="startSlideDown()" class="nav-btn active">🛝 تزحلق الآن</button>
+        <button type="button" onclick="toggleSwingSeatAction()" class="nav-btn">🎡 اركب / مرجح</button>
+        <button type="button" onclick="kickParkBallAction()" class="nav-btn">⚽ شوت الكرة لبعض</button>
+        <button type="button" id="btnPickBasketball" onclick="pickOrAimBasketball()" class="nav-btn active">🏀 شيل وتحديد السلة</button>
+        <button type="button" id="btnShootBasketball" onclick="shootBasketballToHoop()" class="nav-btn rose-btn">🎯 ارمِ الكرة بالسلة</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-2">
+        <button type="button" onclick="nudgeParkActor(18, 0)" class="arrow-pad-btn" aria-label="يمين">→</button>
+        <button type="button" onclick="nudgeParkActor(0, -14)" class="arrow-pad-btn" aria-label="أعلى">↑</button>
+        <button type="button" onclick="nudgeParkActor(0, 14)" class="arrow-pad-btn" aria-label="أسفل">↓</button>
+        <button type="button" onclick="nudgeParkActor(-18, 0)" class="arrow-pad-btn" aria-label="يسار">←</button>
+      </div>
+      <div id="parkIndoorMsg" class="mt-3 py-2 px-3 rounded-xl bg-teal-400/10 text-teal-200 text-sm font-bold text-center">
+        اضغطي «اصعد للزحليقة» أو «↑» للصعود إلى القمة، ثم «تزحلق الآن» أو «→» للنزول بسلاسة!
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة البيت الداخلي (غرفة النوم، الصالة والتلفزيون والريموت، متجر البيت) -->
+  <div id="modal-house" class="subscene-modal">
+    <div class="lux-panel max-w-4xl w-full p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="text-lg sm:text-xl font-black text-amber-200">🏡 داخل البيت — غرفة النوم، الصالة والتلفزيون، ومتجر الديكور</h3>
+        <button type="button" onclick="closePlaceModal('house')" class="nav-btn rose-btn">✕ خروج للشارع</button>
+      </div>
+
+      <!-- أزرار التنقل داخل البيت -->
+      <div class="flex flex-wrap justify-center gap-2 mb-3" id="houseRoomTabs">
+        <button type="button" data-room="bedroom" onclick="switchHouseRoom('bedroom')" class="nav-btn active">🛏️ غرفة النوم</button>
+        <button type="button" data-room="living" onclick="switchHouseRoom('living')" class="nav-btn">📺 الصالة والتلفزيون</button>
+        <button type="button" data-room="store" onclick="switchHouseRoom('store')" class="nav-btn">🛋️ متجر البيت</button>
+      </div>
+
+      <!-- 1. غرفة النوم -->
+      <div id="houseRoom-bedroom" class="house-room">
+        <canvas id="bedroomCanvas" width="780" height="330"></canvas>
+        <div class="flex flex-wrap justify-center gap-2 mt-3">
+          <button type="button" onclick="setSleepMode('hug')" class="nav-btn rose-btn">🤗 نوم مع عناق</button>
+          <button type="button" onclick="setSleepMode('side')" class="nav-btn active">🛏️ نوم بدون عناق</button>
+          <button type="button" onclick="setSleepMode('awake')" class="nav-btn">🧍‍♀️ استيقاظ ووقوف</button>
+        </div>
+        <div id="bedroomMsg" class="mt-2.5 py-2 px-3 rounded-xl bg-teal-400/10 text-teal-200 text-sm font-bold text-center">
+          غرفة نوم مريحة بسرير، ملصقات، رف كتب، زهور، تماثيل، وسجاد — اختاري وضعية النوم!
+        </div>
+      </div>
+
+      <!-- 2. الصالة والتلفزيون والريموت -->
+      <div id="houseRoom-living" class="house-room hidden">
+        <canvas id="livingCanvas" width="780" height="320"></canvas>
+
+        <!-- ريموت التلفزيون التفاعلي -->
+        <div class="mt-3 bg-slate-900/90 border border-amber-300/30 rounded-2xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold text-amber-300">🎛️ ريموت التلفزيون</span>
+            <span id="tvChannelLabel" class="text-xs font-bold text-teal-200">القناة 1: مطاردة كرتون كلاسيكية</span>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" onclick="changeTvChannel(-1)" class="nav-btn">⏮️ القناة السابقة</button>
+            <button type="button" onclick="changeTvChannel(1)" class="nav-btn active">⏭️ القناة التالية</button>
+            <button type="button" onclick="setTvChannel(0)" class="nav-btn">1️⃣ كرتون كلاسيك</button>
+            <button type="button" onclick="setTvChannel(1)" class="nav-btn">2️⃣ مغامرة الفضاء</button>
+            <button type="button" onclick="setTvChannel(2)" class="nav-btn">3️⃣ أصدقاء الحيوانات</button>
+            <button type="button" onclick="setTvChannel(3)" class="nav-btn">4️⃣ كرتون باستيل</button>
+            <button type="button" onclick="toggleTvMute()" id="tvSoundBtn" class="nav-btn">🔊 الصوت مفعل</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. متجر البيت (أثاث، سجاد، ديكور، صبغة، زهور) -->
+      <div id="houseRoom-store" class="house-room hidden">
+        <canvas id="storePreviewCanvas" width="780" height="270"></canvas>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-right">
+          <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+            <div class="text-xs font-extrabold text-amber-300 mb-1.5">🎨 صبغة الجدران والأثاث والسجاد والزهور والديكور:</div>
+            <div id="houseDecorButtons" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 flex flex-col justify-between">
+            <div id="houseStoreMsg" class="text-teal-200 text-xs sm:text-sm font-bold">
+              اختاري أي صبغة أو أثاث أو سجاد أو زهور أو ديكور لتزيين غرفتكِ وصالتكِ مباشرة!
+            </div>
+            <div class="flex gap-2 mt-2">
+              <button type="button" onclick="switchHouseRoom('bedroom')" class="nav-btn active text-xs">🛏️ معاينة غرفة النوم</button>
+              <button type="button" onclick="switchHouseRoom('living')" class="nav-btn text-xs">📺 معاينة الصالة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- شريط التنقل السفلي -->
+  <footer class="fixed bottom-0 inset-x-0 z-50 bg-[#080d1d]/95 backdrop-blur-md border-t border-amber-300/25 py-2 px-2">
+    <div class="max-w-4xl mx-auto flex flex-wrap justify-center gap-1.5" id="bottomNav">
+      <button type="button" data-page="salon" class="nav-btn active text-xs">🏰 الصالون</button>
+      <button type="button" data-page="wardrobe-sky" class="nav-btn text-xs"><span class="en-name">Sky</span></button>
+      <button type="button" data-page="wardrobe-rocky" class="nav-btn text-xs"><span class="en-name">Rocky</span></button>
+      <button type="button" data-page="hands" class="nav-btn text-xs">🖐️ الأيدي</button>
+      <button type="button" data-page="stars" class="nav-btn text-xs">🌌 النجوم</button>
+      <button type="button" data-page="walk" class="nav-btn text-xs">🗺️ المشي</button>
+      <button type="button" data-page="games" class="nav-btn text-xs">🎮 الألعاب والرسائل</button>
+    </div>
+  </footer>
+
+  <script>
+    const WORLD_LEN = 4200;
+
+    function createDefaultCharacters() {
+      return {
+        sky: {
+          name: "Sky",
+          x: 320,
+          y: 290,
+          walkX: 280,
+          walkY: 362,
+          jumpY: 0,
+          velY: 0,
+          energy: 80,
+          top: "بلوزة مخططة بفيونكة",
+          bottom: "بنطال بيج واسع",
+          dress: "بدون",
+          hair: "كاري قصير مموج",
+          hairColor: "#5e3319",
+          beautyMark: true,
+          rosyCheeks: false
+        },
+        rocky: {
+          name: "Rocky",
+          x: 530,
+          y: 290,
+          walkX: 395,
+          walkY: 362,
+          jumpY: 0,
+          velY: 0,
+          energy: 80,
+          top: "بلوزة راجلان حمراء",
+          bottom: "بنطال أسود",
+          dress: "بدون",
+          hair: "طويل مموج مدرج",
+          hairColor: "#78492a",
+          beautyMark: false,
+          rosyCheeks: true
+        }
+      };
+    }
+
+    const state = {
+      page: "salon",
+      wardrobeWho: "sky",
+      wardrobeCat: "tops",
+      shopWho: "sky",
+      driver: "sky",
+      parkActor: "sky",
+      holdingHands: false,
+      isFullscreen: false,
+      zone: "market",
+      camX: 0,
+      animTick: 0,
+      showConstellations: true,
+      wiredHeadphones: true,
+      casPlaying: false,
+      casTrackIdx: 0,
+      casSeconds: 0,
+      gripMode: "تشابك الأصابع",
+      ringMode: "خاتم نجمة فضي",
+      nailHex: "#ff7597",
+      handMarks: [],
+      walkWeather: "moon_stars",
+      rainDrops: [],
+      diningDish: "مكرونة بالكريمة 🍝",
+      diningIcon: "🍝",
+      diningChewPhase: 0,
+      handFeedPhase: 0,
+      handFeedFrom: "sky",
+      houseRoom: "bedroom",
+      sleepMode: "awake",
+      tvChannel: 0,
+      houseCat: {
+        x: 560,
+        y: 256,
+        targetX: 620,
+        targetY: 256,
+        playPhase: 0
+      },
+      tvSoundOn: true,
+      houseDecor: {
+        wallPaint: "#241d42",
+        rugColor: "#9b2226",
+        bedCover: "#ff8fab",
+        flowerColor: "#ff7597",
+        statueStyle: "قمر ذهبي",
+        extraLamp: true
+      },
+      catFoods: [],
+      streetCats: [
+        { x: 2230, y: 372, color: "#1c1c24", earColor: "#1c1c24", eatTimer: 0 },
+        { x: 2305, y: 382, color: "#f8f9fa", earColor: "#f8f9fa", eatTimer: 0 },
+        { x: 2380, y: 368, color: "#7f4f24", earColor: "#582f0e", eatTimer: 0 },
+        { x: 2455, y: 378, color: "#1c1c24", earColor: "#1c1c24", eatTimer: 0 },
+        { x: 2520, y: 374, color: "#f8f9fa", earColor: "#7f4f24", eatTimer: 0 }
+      ],
+      streetCars: [
+        { x: 420, y: 426, dir: 1, speed: 2.3, color: "#ff7597" },
+        { x: 1680, y: 444, dir: -1, speed: 2.7, color: "#7ef2dc" },
+        { x: 2850, y: 426, dir: 1, speed: 2.1, color: "#f6c86e" },
+        { x: 3780, y: 444, dir: -1, speed: 2.5, color: "#a8dadc" }
+      ],
+      parkBall: {
+        x: 380,
+        y: 274,
+        vx: 0,
+        vy: 0
+      },
+      basketball: {
+        x: 350,
+        y: 278,
+        vx: 0,
+        vy: 0,
+        heldBy: null, // "sky" | "rocky" | null
+        aiming: false,
+        aimAngle: -0.78, // نحو السلة في الأعلى يمين
+        aimPower: 12.5,
+        inFlight: false,
+        score: 0
+      },
+      parkLinkHands: false,
+      coopPlay: true,
+      parkPlayers: {
+        sky: { x: 245, y: 264, onSwing: false, swingAngle: 0, slideState: "none", slideProgress: 0 },
+        rocky: { x: 325, y: 264, onSwing: false, swingAngle: 0, slideState: "none", slideProgress: 0 }
+      },
+      chars: createDefaultCharacters(),
+      notes: []
+    };
+
+    const APP_PREFS_STORAGE_KEY = "sky_rocky_saved_preferences_v1";
+
+    function persistSavedPreferences() {
+      try {
+        ensureCharactersValid();
+        const payload = {
+          chars: {
+            sky: {
+              top: state.chars.sky.top,
+              bottom: state.chars.sky.bottom,
+              dress: state.chars.sky.dress,
+              hair: state.chars.sky.hair,
+              hairColor: state.chars.sky.hairColor,
+              energy: state.chars.sky.energy,
+              walkX: state.chars.sky.walkX,
+              walkY: state.chars.sky.walkY
+            },
+            rocky: {
+              top: state.chars.rocky.top,
+              bottom: state.chars.rocky.bottom,
+              dress: state.chars.rocky.dress,
+              hair: state.chars.rocky.hair,
+              hairColor: state.chars.rocky.hairColor,
+              energy: state.chars.rocky.energy,
+              walkX: state.chars.rocky.walkX,
+              walkY: state.chars.rocky.walkY
+            }
+          },
+          houseDecor: { ...state.houseDecor },
+          sleepMode: state.sleepMode,
+          tvChannel: state.tvChannel,
+          tvSoundOn: state.tvSoundOn,
+          gripMode: state.gripMode,
+          ringMode: state.ringMode,
+          nailHex: state.nailHex,
+          wiredHeadphones: state.wiredHeadphones,
+          showConstellations: state.showConstellations,
+          holdingHands: state.holdingHands,
+          driver: state.driver,
+          coopPlay: state.coopPlay,
+          salonVisibleMessage: state.salonVisibleMessage || null
+        };
+        localStorage.setItem(APP_PREFS_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function restoreSavedPreferences() {
+      try {
+        const raw = localStorage.getItem(APP_PREFS_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object") return;
+
+        ensureCharactersValid();
+        ["sky", "rocky"].forEach(who => {
+          if (saved.chars && saved.chars[who]) {
+            Object.assign(state.chars[who], saved.chars[who]);
+          }
+        });
+        if (saved.houseDecor && typeof saved.houseDecor === "object") {
+          state.houseDecor = { ...state.houseDecor, ...saved.houseDecor };
+        }
+        if (saved.sleepMode) state.sleepMode = saved.sleepMode;
+        if (typeof saved.tvChannel === "number") state.tvChannel = saved.tvChannel;
+        if (typeof saved.tvSoundOn === "boolean") state.tvSoundOn = saved.tvSoundOn;
+        if (saved.gripMode) state.gripMode = saved.gripMode;
+        if (saved.ringMode) state.ringMode = saved.ringMode;
+        if (saved.nailHex) state.nailHex = saved.nailHex;
+        if (typeof saved.wiredHeadphones === "boolean") state.wiredHeadphones = saved.wiredHeadphones;
+        if (typeof saved.showConstellations === "boolean") state.showConstellations = saved.showConstellations;
+        if (typeof saved.holdingHands === "boolean") state.holdingHands = saved.holdingHands;
+        if (saved.driver) state.driver = saved.driver;
+        if (typeof saved.coopPlay === "boolean") state.coopPlay = saved.coopPlay;
+        if (saved.salonVisibleMessage && typeof saved.salonVisibleMessage === "object") {
+          state.salonVisibleMessage = saved.salonVisibleMessage;
+        }
+        ensureCharactersValid();
+      } catch (e) {}
+    }
+
+    restoreSavedPreferences();
+
+    try {
+      state.notes = JSON.parse(localStorage.getItem("sky_rocky_messages_v9") || "[]");
+    } catch (e) {
+      state.notes = [];
+    }
+
+    const WARDROBE_DATA = {
+      tops: [
+        { label: "بلوزة مخططة بفيونكة", color: "#c3834c", striped: true },
+        { label: "بلوزة راجلان حمراء", color: "#ffffff", sleeve: "#c92a2a", stripedRed: true },
+        { label: "بلوزة لافندر ناعمة", color: "#c8b6ff" },
+        { label: "بلوزة النجوم الليلية", color: "#1d3557" },
+        { label: "كنزة كريمية دافئة", color: "#f6efe2" },
+        { label: "بلوزة وردية مطرزة", color: "#ff9ebb" },
+        { label: "بلوزة نعناعية هادئة", color: "#7ef2dc" }
+      ],
+      bottoms: [
+        { label: "بنطال بيج واسع", color: "#b89b72" },
+        { label: "بنطال أسود", color: "#2b2d38" },
+        { label: "بنطال جينز أزرق", color: "#4d88c4" },
+        { label: "بنطال زيتوني أنيق", color: "#6b8259" },
+        { label: "بنطال أبيض عصري", color: "#eceff4" },
+        { label: "بنطال عنابي واسع", color: "#800f2f" }
+      ],
+      dresses: [
+        { label: "بدون", color: null },
+        { label: "فستان مخملي عنابي", color: "#9b2226" },
+        { label: "فستان سماء الليل", color: "#3a86ff" },
+        { label: "فستان أميرة لؤلؤي", color: "#f8edeb" },
+        { label: "فستان خزامى أنيق", color: "#9d4edd" },
+        { label: "تنورة وردية بطيات", color: "#ff8fab", skirtOnly: true },
+        { label: "تنورة ذهبية فاخرة", color: "#e9c46a", skirtOnly: true },
+        { label: "تنورة سوداء كلاسيكية", color: "#252836", skirtOnly: true },
+        { label: "تنورة سماوية ناعمة", color: "#72efdd", skirtOnly: true }
+      ],
+      hair: [
+        "كاري قصير مموج",
+        "طويل مموج مدرج",
+        "كعكتان مرفوعتان",
+        "ذيل حصان عالي",
+        "ضفيرتان جانبيتان",
+        "نصف مرفوع بفيونكة",
+        "طويل حريري ناعم",
+        "كيرلي كثيف أنيق",
+        "قصير فرنسي بغرة"
+      ],
+      hairColor: [
+        { label: "بني غامق (Sky)", value: "#5e3319" },
+        { label: "كستنائي دافئ (Rocky)", value: "#78492a" },
+        { label: "أسود ليلي", value: "#1e1b29" },
+        { label: "عسلي ذهبي", value: "#c68b3e" },
+        { label: "وردي غروب", value: "#e07a9f" },
+        { label: "أزرق سحري", value: "#4ea8de" }
+      ]
+    };
+
+    const SHOP_ITEMS = [
+      { type: "dress", label: "فستان مخملي عنابي" },
+      { type: "dress", label: "فستان سماء الليل" },
+      { type: "dress", label: "فستان أميرة لؤلؤي" },
+      { type: "dress", label: "فستان خزامى أنيق" },
+      { type: "dress", label: "تنورة وردية بطيات" },
+      { type: "dress", label: "تنورة ذهبية فاخرة" },
+      { type: "dress", label: "تنورة سماوية ناعمة" },
+      { type: "top", label: "بلوزة لافندر ناعمة" },
+      { type: "top", label: "بلوزة وردية مطرزة" },
+      { type: "bottom", label: "بنطال جينز أزرق" },
+      { type: "bottom", label: "بنطال عنابي واسع" }
+    ];
+
+    const TV_CHANNELS = [
+      "القناة 1: مطاردة كرتون كلاسيكية",
+      "القناة 2: مغامرة الفضاء والنجوم",
+      "القناة 3: أصدقاء الحيوانات اللطيفة",
+      "القناة 4: عالم الكرتون الباستيل"
+    ];
+
+    const CAS_TRACKS = [
+      {
+        title: "Keep Loving You",
+        notes: [220.00, 277.18, 329.63, 440.00, 329.63, 277.18],
+        mood: "Cigarettes After Sex • محفوظ تلقائياً",
+        src: ""
+      }
+    ];
+
+    const CAS_STORAGE_KEY = "sky_rocky_cas_keep_loving_you_url_v2";
+    const CAS_DB_NAME = "sky_rocky_cas_audio_db";
+    const CAS_DB_STORE = "tracks";
+    const CAS_SAVED_FILE_KEY = "keep_loving_you_blob";
+
+    function openCasAudioDb() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("IndexedDB not supported"));
+          return;
+        }
+        const req = indexedDB.open(CAS_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(CAS_DB_STORE)) {
+            db.createObjectStore(CAS_DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveCasBlobToIndexedDb(file) {
+      try {
+        const db = await openCasAudioDb();
+        const tx = db.transaction(CAS_DB_STORE, "readwrite");
+        tx.objectStore(CAS_DB_STORE).put(file, CAS_SAVED_FILE_KEY);
+      } catch (e) {}
+    }
+
+    async function restoreSavedCasBlobIfAvailable() {
+      try {
+        const db = await openCasAudioDb();
+        const req = db.transaction(CAS_DB_STORE, "readonly").objectStore(CAS_DB_STORE).get(CAS_SAVED_FILE_KEY);
+        req.onsuccess = () => {
+          const storedFile = req.result;
+          if (!storedFile) return;
+          if (casCustomObjectUrl) {
+            URL.revokeObjectURL(casCustomObjectUrl);
+          }
+          casCustomObjectUrl = URL.createObjectURL(storedFile);
+          CAS_TRACKS[0].src = casCustomObjectUrl;
+          CAS_TRACKS[0].mood = `Cigarettes After Sex • محفوظ من الجهاز (${storedFile.name || "ملف صوتي"})`;
+          const audio = getCasAudioEl();
+          if (audio && audio.src !== casCustomObjectUrl) {
+            audio.src = casCustomObjectUrl;
+            audio.load();
+          }
+          updateCasPlayerUI();
+        };
+      } catch (e) {}
+    }
+
+    function loadSavedCasUrlIntoTrack() {
+      try {
+        const savedUrl = localStorage.getItem(CAS_STORAGE_KEY);
+        if (savedUrl && savedUrl.trim() !== "") {
+          CAS_TRACKS[0].src = savedUrl.trim();
+        }
+      } catch (e) {}
+    }
+
+    function syncCasAudioSourceToUi() {
+      loadSavedCasUrlIntoTrack();
+      const track = CAS_TRACKS[0];
+      const audio = document.getElementById("casRealAudioElement");
+      const urlInput = document.getElementById("casAudioUrlInput");
+      if (track && track.src) {
+        if (audio && audio.src !== track.src) {
+          audio.src = track.src;
+          audio.load();
+        }
+        if (urlInput && !track.src.startsWith("blob:")) {
+          urlInput.value = track.src;
+        }
+      }
+    }
+
+    loadSavedCasUrlIntoTrack();
+
+    function persistCasUrls() {
+      try {
+        const currentSrc = CAS_TRACKS[0] && CAS_TRACKS[0].src ? CAS_TRACKS[0].src.trim() : "";
+        if (currentSrc && !currentSrc.startsWith("blob:")) {
+          localStorage.setItem(CAS_STORAGE_KEY, currentSrc);
+        }
+      } catch (e) {}
+    }
+
+    /* ================= مشغل أغاني CAS وسماعات السلك ================= */
+    let casClockTimer = null;
+    let casCustomObjectUrl = null;
+    let synthAudioCtx = null;
+    let synthGainNode = null;
+    let synthStepTimer = null;
+    let synthNoteIdx = 0;
+
+    function stopAmbientSynth() {
+      if (synthStepTimer) {
+        clearInterval(synthStepTimer);
+        synthStepTimer = null;
+      }
+      if (synthGainNode && synthAudioCtx) {
+        try {
+          synthGainNode.gain.setTargetAtTime(0.0001, synthAudioCtx.currentTime, 0.08);
+        } catch (e) {}
+      }
+    }
+
+    function startAmbientSynth() {
+      stopAmbientSynth();
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!synthAudioCtx) {
+          synthAudioCtx = new AudioCtx();
+          synthGainNode = synthAudioCtx.createGain();
+          synthGainNode.gain.value = 0.0001;
+          synthGainNode.connect(synthAudioCtx.destination);
+        }
+        if (synthAudioCtx.state === "suspended") {
+          synthAudioCtx.resume().catch(() => {});
+        }
+
+        const track = CAS_TRACKS[state.casTrackIdx] || CAS_TRACKS[0];
+        const notes = (track && track.notes) || [220, 277.18, 329.63, 440];
+        const targetVol = state.wiredHeadphones ? 0.09 : 0.04;
+
+        const playStep = () => {
+          if (!state.casPlaying || !synthAudioCtx || !synthGainNode) return;
+          const now = synthAudioCtx.currentTime;
+          const freq = notes[synthNoteIdx % notes.length];
+          synthNoteIdx += 1;
+
+          const osc = synthAudioCtx.createOscillator();
+          const noteGain = synthAudioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+
+          noteGain.gain.setValueAtTime(0.0001, now);
+          noteGain.gain.linearRampToValueAtTime(targetVol, now + 0.18);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+
+          osc.connect(noteGain);
+          noteGain.connect(synthGainNode);
+          synthGainNode.gain.setValueAtTime(1, now);
+
+          osc.start(now);
+          osc.stop(now + 1.2);
+          state.casSeconds += 1;
+          updateCasPlayerUI();
+        };
+
+        playStep();
+        synthStepTimer = setInterval(playStep, 1100);
+      } catch (e) {}
+    }
+
+    function getCasAudioEl() {
+      return document.getElementById("casRealAudioElement");
+    }
+
+    function syncAudioVolumeWithHeadphones() {
+      const audio = getCasAudioEl();
+      if (!audio) return;
+      audio.volume = state.wiredHeadphones ? 1.0 : 0.45;
+      if (state.casPlaying && (!audio.getAttribute("src") || audio.error)) {
+        startAmbientSynth();
+      }
+    }
+
+    function handleRealAudioPlay() {
+      stopAmbientSynth();
+      state.casPlaying = true;
+      updateCasPlayerUI();
+      renderStarsScene();
+    }
+
+    function handleRealAudioPause() {
+      stopAmbientSynth();
+      state.casPlaying = false;
+      updateCasPlayerUI();
+      renderStarsScene();
+    }
+
+    function handleRealAudioError() {
+      const audio = getCasAudioEl();
+      const status = document.getElementById("casAudioStatus");
+      const track = CAS_TRACKS[state.casTrackIdx] || CAS_TRACKS[0];
+
+      if (!audio || !audio.getAttribute("src")) {
+        if (state.casPlaying) {
+          startAmbientSynth();
+          if (status) {
+            status.textContent = `جاري تشغيل صوت (${track.title}) المدمج — ويمكنكِ أيضاً إرفاق ملف صوتي خاص`;
+          }
+        } else {
+          state.casPlaying = false;
+          if (status) {
+            status.textContent = `اختاري ملف صوتي (${track.title}) من جهازك أو أضيفي رابطاً صوتياً مباشراً`;
+          }
+        }
+        updateCasPlayerUI();
+        renderStarsScene();
+        return;
+      }
+
+      startAmbientSynth();
+      state.casPlaying = true;
+      if (status) {
+        status.textContent = `تعذّر تحميل الرابط الخارجي لـ (${track.title}) — تم تشغيل الصوت المدمج تلقائياً`;
+      }
+      updateCasPlayerUI();
+      renderStarsScene();
+    }
+
+    function handleRealAudioTimeUpdate() {
+      const audio = getCasAudioEl();
+      if (!audio || !Number.isFinite(audio.currentTime)) return;
+      state.casSeconds = Math.floor(audio.currentTime);
+      updateCasPlayerUI();
+    }
+
+    function startCasPlayback() {
+      const audio = getCasAudioEl();
+      const track = CAS_TRACKS[state.casTrackIdx] || CAS_TRACKS[0];
+      syncAudioVolumeWithHeadphones();
+
+      if (audio && track.src) {
+        if (audio.src !== track.src) {
+          audio.src = track.src;
+        }
+        state.casPlaying = true;
+        audio.play().catch(() => {
+          startAmbientSynth();
+          const status = document.getElementById("casAudioStatus");
+          if (status) {
+            status.textContent = `جاري تشغيل صوت (${track.title}) المدمج — تحققي من رابط أو ملف الصوت للبديل الخارجي`;
+          }
+          updateCasPlayerUI();
+        });
+      } else {
+        state.casPlaying = true;
+        startAmbientSynth();
+        const status = document.getElementById("casAudioStatus");
+        if (status) {
+          status.textContent = `جاري تشغيل صوت (${track.title}) المدمج فوراً — أو أرفقي ملفاً/رابطاً خاصاً`;
+        }
+      }
+
+      updateCasPlayerUI();
+      renderStarsScene();
+    }
+
+    function pauseCasPlayback() {
+      const audio = getCasAudioEl();
+      if (audio) {
+        audio.pause();
+      }
+      stopAmbientSynth();
+      state.casPlaying = false;
+      updateCasPlayerUI();
+      renderStarsScene();
+    }
+
+    function handleRealAudioError() {
+      const audio = getCasAudioEl();
+      const status = document.getElementById("casAudioStatus");
+      const track = CAS_TRACKS[state.casTrackIdx] || CAS_TRACKS[0];
+      state.casPlaying = false;
+
+      if (!audio || !audio.getAttribute("src")) {
+        if (status) {
+          status.textContent = `اختاري ملف صوتي (${track.title}) من جهازك أو أضيفي رابطاً صوتياً مباشراً`;
+        }
+        updateCasPlayerUI();
+        renderStarsScene();
+        return;
+      }
+
+      let reason = "تعذّر تحميل أو تشغيل الصوت من هذا الرابط";
+      if (audio && audio.error) {
+        if (audio.error.code === 4) {
+          reason = "الرابط ليس ملفاً صوتياً مباشراً مدعوماً (مثل رابط فيديو أو صفحة ويب)";
+        } else if (audio.error.code === 2) {
+          reason = "مشكلة في الشبكة أو حظر من المصدر الخارجي";
+        }
+      }
+
+      if (status) {
+        status.textContent = `${reason} لـ (${track.title}) — جرّبي اختيار ملف صوتي من جهازك أو رابط مباشر ينتهي بـ .mp3`;
+      }
+      updateCasPlayerUI();
+      renderStarsScene();
+    }
+
+    function handleRealAudioTimeUpdate() {
+      const audio = getCasAudioEl();
+      if (!audio || !Number.isFinite(audio.currentTime)) return;
+      state.casSeconds = Math.floor(audio.currentTime);
+      updateCasPlayerUI();
+    }
+
+    function startCasPlayback() {
+      const audio = getCasAudioEl();
+      const track = CAS_TRACKS[state.casTrackIdx] || CAS_TRACKS[0];
+      syncAudioVolumeWithHeadphones();
+
+      if (audio && track.src) {
+        if (audio.src !== track.src) {
+          audio.src = track.src;
+        }
+        state.casPlaying = true;
+        audio.play().catch(() => {
+          state.casPlaying = false;
+          const status = document.getElementById("casAudioStatus");
+          if (status) {
+            status.textContent = `تعذّر تشغيل (${track.title}) — تحققي من رابط أو ملف الصوت`;
+          }
+          updateCasPlayerUI();
+        });
+      } else {
+        state.casPlaying = false;
+        const status = document.getElementById("casAudioStatus");
+        if (status) {
+          status.textContent = `لا يوجد رابط صوتي مباشر مُضمّن لأغنية (${track.title}) — اختاري ملفاً من الجهاز أو الصقي رابطاً مباشراً`;
+        }
+      }
+
+      updateCasPlayerUI();
+      renderStarsScene();
+    }
+
+    function pauseCasPlayback() {
+      const audio = getCasAudioEl();
+      if (audio) {
+        audio.pause();
+      }
+      state.casPlaying = false;
+      updateCasPlayerUI();
+      renderStarsScene();
+    }
+
+    function toggleCasPlayback() {
+      if (state.casPlaying) {
+        pauseCasPlayback();
+      } else {
+        startCasPlayback();
+      }
+    }
+
+    function selectAndPlayCasTrack(idx) {
+      state.casTrackIdx = idx;
+      state.casSeconds = 0;
+      const track = CAS_TRACKS[state.casTrackIdx] || CAS_TRACKS[0];
+      const audio = getCasAudioEl();
+      if (audio && track.src) {
+        audio.src = track.src;
+        audio.currentTime = 0;
+      }
+      startCasPlayback();
+    }
+
+    function loadCustomCasAudioFile(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      if (casCustomObjectUrl) {
+        URL.revokeObjectURL(casCustomObjectUrl);
+      }
+      casCustomObjectUrl = URL.createObjectURL(file);
+      const track = CAS_TRACKS[state.casTrackIdx] || CAS_TRACKS[0];
+      track.src = casCustomObjectUrl;
+      track.mood = `Cigarettes After Sex • محفوظ من الجهاز (${file.name || "ملف صوتي"})`;
+      saveCasBlobToIndexedDb(file);
+      startCasPlayback();
+    }
+
+    function applyCustomCasUrl() {
+      const input = document.getElementById("casAudioUrlInput");
+      const url = input ? input.value.trim() : "";
+      if (!url) return;
+      const track = CAS_TRACKS[state.casTrackIdx] || CAS_TRACKS[0];
+      track.src = url;
+      persistCasUrls();
+      syncCasAudioSourceToUi();
+      const status = document.getElementById("casAudioStatus");
+      if (status) {
+        status.textContent = "تم حفظ الرابط تلقائياً وجاري التشغيل...";
+      }
+      startCasPlayback();
+    }
+
+    function toggleWiredHeadphones() {
+      state.wiredHeadphones = !state.wiredHeadphones;
+      syncAudioVolumeWithHeadphones();
+      persistSavedPreferences();
+      updateCasPlayerUI();
+      renderStarsScene();
+    }
+
+    function updateCasPlayerUI() {
+      const track = CAS_TRACKS[state.casTrackIdx] || CAS_TRACKS[0];
+      const hpBtn = document.getElementById("wiredHeadphonesBtn");
+      const playBtn = document.getElementById("casPlayToggleBtn");
+      const badge = document.getElementById("casNowPlayingBadge");
+      const status = document.getElementById("casAudioStatus");
+      const timer = document.getElementById("casTimerLabel");
+
+      if (hpBtn) {
+        hpBtn.textContent = state.wiredHeadphones ? "🎧 سماعة سلك: متصلة" : "🔊 بدون سماعة سلك";
+        hpBtn.classList.toggle("active", state.wiredHeadphones);
+      }
+      if (playBtn) {
+        playBtn.textContent = state.casPlaying ? "⏸️ إيقاف الأغنية" : "▶️ تشغيل أغنية CAS";
+      }
+      if (badge) {
+        const cordText = state.wiredHeadphones ? "سماعة سلك متصلة" : "مباشر بدون سماعة سلك";
+        badge.textContent = `الأغنية المختارة: ${track.title} — ${cordText}`;
+      }
+      if (status) {
+        if (state.casPlaying && track.src) {
+          status.textContent = `جاري تشغيل صوت (${track.title}) — ${track.mood}`;
+        } else if (!track.src) {
+          status.textContent = `أغنية (${track.title}) محددة — أرفقي ملفاً صوتياً أو رابطاً مباشراً لتشغيل صوتها`;
+        } else {
+          status.textContent = `جاهز للتشغيل الدائم — اضغطي تشغيل لسماع (${track.title})`;
+        }
+      }
+      if (timer) {
+        const mins = String(Math.floor(state.casSeconds / 60)).padStart(2, "0");
+        const secs = String(state.casSeconds % 60).padStart(2, "0");
+        timer.textContent = `${mins}:${secs}`;
+      }
+
+      document.querySelectorAll("#casTrackButtons button").forEach((b, i) => {
+        b.classList.toggle("active", i === state.casTrackIdx);
+      });
+    }
+
+    /* ================= ضمان ظهور الشخصيتين وحمايتهما ================= */
+    function ensureCharactersValid() {
+      if (!state.chars || typeof state.chars !== "object") {
+        state.chars = createDefaultCharacters();
+      }
+      const defaults = createDefaultCharacters();
+      ["sky", "rocky"].forEach(key => {
+        if (!state.chars[key]) {
+          state.chars[key] = defaults[key];
+          return;
+        }
+        const c = state.chars[key];
+        c.name = defaults[key].name;
+        if (!Number.isFinite(c.x)) c.x = defaults[key].x;
+        if (!Number.isFinite(c.y)) c.y = defaults[key].y;
+        if (!Number.isFinite(c.walkX)) c.walkX = defaults[key].walkX;
+        if (!Number.isFinite(c.walkY)) c.walkY = defaults[key].walkY;
+        if (!Number.isFinite(c.jumpY)) c.jumpY = 0;
+        if (!Number.isFinite(c.velY)) c.velY = 0;
+        if (!Number.isFinite(c.energy)) c.energy = 80;
+        c.energy = Math.max(0, Math.min(100, c.energy));
+        if (!c.top) c.top = defaults[key].top;
+        if (!c.bottom) c.bottom = defaults[key].bottom;
+        if (!c.dress) c.dress = defaults[key].dress;
+        if (!c.hair) c.hair = defaults[key].hair;
+        if (!c.hairColor) c.hairColor = defaults[key].hairColor;
+      });
+    }
+
+    function drawFallbackCharacter(ctx, who, x, y, scale) {
+      const c = state.chars[who];
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = c.hairColor || "#5e3319";
+      ctx.beginPath();
+      ctx.arc(0, -40, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff4ef";
+      ctx.beginPath();
+      ctx.arc(0, -38, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ff7597";
+      ctx.fillRect(-18, -14, 36, 36);
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(-16, 22, 13, 44);
+      ctx.fillRect(3, 22, 13, 44);
+      ctx.fillStyle = "#fff8dc";
+      ctx.font = "bold 14px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText(c.name, 0, -72);
+      ctx.restore();
+    }
+
+    function drawDoll(ctx, who, x, y, scale = 1, options = {}) {
+      ensureCharactersValid();
+      const c = state.chars[who];
+      if (!ctx || !c) return;
+
+      const safeX = Number.isFinite(x) ? x : (who === "sky" ? 320 : 520);
+      const safeY = Number.isFinite(y) ? y : 290;
+      const safeScale = Number.isFinite(scale) && scale > 0.1 ? scale : 1;
+
+      try {
+        ctx.save();
+        ctx.translate(safeX, safeY);
+        if (options.lyingAngle) {
+          ctx.rotate(options.lyingAngle);
+          ctx.scale(safeScale * 0.92, safeScale * 0.92);
+        } else if (options.sitting) {
+          ctx.scale(safeScale * 0.96, safeScale * 0.92);
+        } else {
+          ctx.scale(safeScale, safeScale);
+        }
+
+        const skin = "#fff4ef";
+        const ink = "#321814";
+
+        if (!options.sitting && !options.lyingAngle) {
+          ctx.fillStyle = "rgba(0,0,0,0.34)";
+          ctx.beginPath();
+          ctx.ellipse(0, 108, 40, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = c.hairColor;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.6;
+
+        if (c.hair === "طويل مموج مدرج" || c.hair === "طويل حريري ناعم") {
+          const tiers = [
+            { yTop: -46, yBot: 10, wOut: 45 },
+            { yTop: -22, yBot: 34, wOut: 49 },
+            { yTop: 2, yBot: 56, wOut: 43 }
+          ];
+          tiers.forEach(t => {
+            ctx.beginPath();
+            ctx.moveTo(-24, t.yTop);
+            ctx.quadraticCurveTo(-t.wOut, (t.yTop + t.yBot) / 2, -t.wOut - 6, t.yBot - 6);
+            ctx.quadraticCurveTo(-t.wOut + 12, t.yBot + 8, -16, t.yBot - 2);
+            ctx.lineTo(16, t.yBot - 2);
+            ctx.quadraticCurveTo(t.wOut - 12, t.yBot + 8, t.wOut + 6, t.yBot - 6);
+            ctx.quadraticCurveTo(t.wOut, (t.yTop + t.yBot) / 2, 24, t.yTop);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else if (c.hair === "كاري قصير مموج" || c.hair === "قصير فرنسي بغرة") {
+          ctx.beginPath();
+          ctx.moveTo(-25, -44);
+          ctx.quadraticCurveTo(-39, -22, -37, -14);
+          ctx.quadraticCurveTo(-28, -10, -23, -16);
+          ctx.quadraticCurveTo(-30, 0, -22, 6);
+          ctx.quadraticCurveTo(-14, 4, -10, -4);
+          ctx.lineTo(10, -4);
+          ctx.quadraticCurveTo(14, 4, 22, 6);
+          ctx.quadraticCurveTo(30, 0, 23, -16);
+          ctx.quadraticCurveTo(28, -10, 37, -14);
+          ctx.quadraticCurveTo(39, -22, 25, -44);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (c.hair === "كعكتان مرفوعتان" || c.hair === "كيرلي كثيف أنيق") {
+          ctx.beginPath();
+          ctx.arc(-29, -62, 15, 0, Math.PI * 2);
+          ctx.arc(29, -62, 15, 0, Math.PI * 2);
+          ctx.arc(-28, -32, 11, 0, Math.PI * 2);
+          ctx.arc(28, -32, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (c.hair === "ضفيرتان جانبيتان") {
+          [-26, 26].forEach(bx => {
+            [-24, -12, 0, 12].forEach(by => {
+              ctx.beginPath();
+              ctx.ellipse(bx, by, 8, 6.5, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            });
+          });
+        } else if (c.hair === "نصف مرفوع بفيونكة") {
+          ctx.beginPath();
+          ctx.moveTo(-24, -44);
+          ctx.lineTo(-32, 24);
+          ctx.lineTo(32, 24);
+          ctx.lineTo(24, -44);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#ff7597";
+          ctx.beginPath();
+          ctx.arc(0, -64, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(0, -64);
+          ctx.quadraticCurveTo(40, -74, 36, -16);
+          ctx.quadraticCurveTo(18, -30, 0, -46);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        const dressItem = c.dress !== "بدون" ? WARDROBE_DATA.dresses.find(d => d.label === c.dress) : null;
+        const bottomItem = WARDROBE_DATA.bottoms.find(b => b.label === c.bottom) || WARDROBE_DATA.bottoms[0];
+
+        if (options.sitting) {
+          ctx.fillStyle = dressItem ? dressItem.color : bottomItem.color;
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.roundRect(-26, 32, 52, 18, 8);
+          ctx.fill();
+          ctx.stroke();
+        } else if (!options.lyingAngle) {
+          if (dressItem && !dressItem.skirtOnly) {
+            ctx.fillStyle = skin;
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 2.2;
+            ctx.fillRect(-13, 52, 9, 52);
+            ctx.strokeRect(-13, 52, 9, 52);
+            ctx.fillRect(4, 52, 9, 52);
+            ctx.strokeRect(4, 52, 9, 52);
+
+            ctx.fillStyle = dressItem.color;
+            ctx.beginPath();
+            ctx.moveTo(-16, -6);
+            ctx.lineTo(16, -6);
+            ctx.lineTo(36, 72);
+            ctx.lineTo(-36, 72);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = bottomItem.color;
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 2.5;
+
+            ctx.beginPath();
+            ctx.moveTo(-24, 34);
+            ctx.lineTo(-2, 34);
+            ctx.lineTo(-4, 104);
+            ctx.lineTo(-26, 104);
+            ctx.quadraticCurveTo(-28, 65, -24, 34);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(2, 34);
+            ctx.lineTo(24, 34);
+            ctx.quadraticCurveTo(28, 65, 26, 104);
+            ctx.lineTo(4, 104);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "rgba(0,0,0,0.18)";
+            ctx.fillRect(-23, 33, 46, 7);
+            ctx.strokeRect(-23, 33, 46, 7);
+
+            if (dressItem && dressItem.skirtOnly) {
+              ctx.fillStyle = dressItem.color;
+              ctx.beginPath();
+              ctx.moveTo(-20, 31);
+              ctx.lineTo(20, 31);
+              ctx.lineTo(34, 66);
+              ctx.lineTo(-34, 66);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+        }
+
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 8.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-18, -2);
+        ctx.lineTo(-27, 36);
+        ctx.stroke();
+
+        ctx.strokeStyle = skin;
+        ctx.lineWidth = 4.8;
+        ctx.beginPath();
+        ctx.moveTo(-18, -2);
+        ctx.lineTo(-27, 36);
+        ctx.stroke();
+
+        if (!dressItem || dressItem.skirtOnly) {
+          const topItem = WARDROBE_DATA.tops.find(t => t.label === c.top) || WARDROBE_DATA.tops[0];
+          ctx.fillStyle = topItem.color;
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 2.5;
+
+          ctx.beginPath();
+          ctx.moveTo(-18, -8);
+          ctx.lineTo(18, -8);
+          ctx.quadraticCurveTo(22, 8, 15, 20);
+          ctx.lineTo(21, 33);
+          ctx.lineTo(-21, 33);
+          ctx.lineTo(-15, 20);
+          ctx.quadraticCurveTo(-22, 8, -18, -8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          if (topItem.sleeve) {
+            ctx.fillStyle = topItem.sleeve;
+            ctx.beginPath();
+            ctx.roundRect(-26, -7, 9, 18, 3);
+            ctx.roundRect(17, -7, 9, 18, 3);
+            ctx.fill();
+            ctx.stroke();
+          } else if (topItem.striped) {
+            ctx.fillStyle = "#5c3b1e";
+            ctx.beginPath();
+            ctx.roundRect(-25, -7, 8, 17, 3);
+            ctx.roundRect(17, -7, 8, 17, 3);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          if (topItem.stripedRed) {
+            ctx.strokeStyle = "#c92a2a";
+            ctx.lineWidth = 2.4;
+            [4, 10, 16].forEach(sy => {
+              ctx.beginPath();
+              ctx.moveTo(-18, sy);
+              ctx.lineTo(18, sy);
+              ctx.stroke();
+            });
+            ctx.beginPath();
+            ctx.arc(0, -8, 8, 0, Math.PI);
+            ctx.stroke();
+          } else if (topItem.striped) {
+            ctx.strokeStyle = "rgba(235, 195, 145, 0.55)";
+            ctx.lineWidth = 2;
+            [3, 10, 17, 25].forEach(sy => {
+              ctx.beginPath();
+              ctx.moveTo(-17, sy);
+              ctx.lineTo(17, sy);
+              ctx.stroke();
+            });
+            ctx.fillStyle = "#a36836";
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -6);
+            ctx.lineTo(-11, -13);
+            ctx.lineTo(-9, 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(0, -6);
+            ctx.lineTo(11, -13);
+            ctx.lineTo(9, 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        const reachDx = options.reachArm ? (who === "sky" ? 44 : -44) : 0;
+        const reachDy = options.reachArm ? -14 : 0;
+
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 8.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(19, -2);
+        if (options.reachArm) {
+          ctx.lineTo(19 + reachDx, -2 + reachDy);
+        } else {
+          ctx.lineTo(31, 14);
+          ctx.lineTo(27, -11);
+          ctx.lineTo(9, -15);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = skin;
+        ctx.lineWidth = 4.8;
+        ctx.beginPath();
+        ctx.moveTo(19, -2);
+        if (options.reachArm) {
+          ctx.lineTo(19 + reachDx, -2 + reachDy);
+        } else {
+          ctx.lineTo(31, 14);
+          ctx.lineTo(27, -11);
+          ctx.lineTo(9, -15);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = skin;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.3;
+        ctx.fillRect(-6, -19, 12, 13);
+        ctx.strokeRect(-6, -19, 12, 13);
+
+        ctx.lineWidth = 2.7;
+        ctx.beginPath();
+        ctx.moveTo(-24, -42);
+        ctx.quadraticCurveTo(-24, -66, 0, -66);
+        ctx.quadraticCurveTo(24, -66, 24, -42);
+        ctx.quadraticCurveTo(23, -23, 0, -19);
+        ctx.quadraticCurveTo(-23, -23, -24, -42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        [-10.5, 10.5].forEach(ex => {
+          if (options.sleeping) {
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 2.3;
+            ctx.beginPath();
+            ctx.arc(ex, -38, 5.5, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+            return;
+          }
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(ex, -38, 6.8, 4.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#5a3219";
+          ctx.beginPath();
+          ctx.arc(ex, -38, 3.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#bde0fe";
+          ctx.beginPath();
+          ctx.arc(ex + (ex > 0 ? 1.2 : -1.2), -37.2, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(ex - 7.5, -40);
+          ctx.lineTo(ex + 7.5, -40);
+          ctx.stroke();
+
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          ctx.moveTo(ex + (ex > 0 ? 7 : -7), -40);
+          ctx.lineTo(ex + (ex > 0 ? 11.5 : -11.5), -43);
+          ctx.moveTo(ex, -34);
+          ctx.lineTo(ex, -31.5);
+          ctx.stroke();
+        });
+
+        if (c.beautyMark) {
+          ctx.fillStyle = ink;
+          ctx.beginPath();
+          ctx.arc(15, -31, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (c.rosyCheeks) {
+          ctx.fillStyle = "rgba(255, 117, 150, 0.65)";
+          ctx.beginPath();
+          ctx.ellipse(-15, -31, 5.2, 2.8, 0, 0, Math.PI * 2);
+          ctx.ellipse(15, -31, 5.2, 2.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = ink;
+        ctx.beginPath();
+        ctx.ellipse(0, -32, 2.2, 1.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (who === "rocky" || options.chewing) {
+          ctx.arc(0, -27, 5, 0.15 * Math.PI, 0.85 * Math.PI);
+        } else {
+          ctx.moveTo(-4, -25);
+          ctx.lineTo(4, -25);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = c.hairColor;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.6;
+
+        ctx.beginPath();
+        ctx.moveTo(0, -66);
+        ctx.quadraticCurveTo(-26, -67, -27, -38);
+        ctx.quadraticCurveTo(-35, -36, -33, -44);
+        ctx.quadraticCurveTo(-24, -30, -14, -37);
+        ctx.quadraticCurveTo(-5, -48, 0, -62);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, -66);
+        ctx.quadraticCurveTo(26, -67, 29, -40);
+        ctx.quadraticCurveTo(22, -46, 15, -38);
+        ctx.quadraticCurveTo(6, -48, 0, -62);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffd166";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a1 = (i * 72 - 90) * (Math.PI / 180);
+          const a2 = (i * 72 - 54) * (Math.PI / 180);
+          const ox = -15 + Math.cos(a1) * 8;
+          const oy = -50 + Math.sin(a1) * 8;
+          const ix = -15 + Math.cos(a2) * 3.5;
+          const iy = -50 + Math.sin(a2) * 3.5;
+          if (i === 0) ctx.moveTo(ox, oy);
+          else ctx.lineTo(ox, oy);
+          ctx.lineTo(ix, iy);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        if (!options.hideName) {
+          ctx.fillStyle = "#fff8dc";
+          ctx.font = "bold 15px Georgia, serif";
+          ctx.textAlign = "center";
+          ctx.fillText(c.name, 0, -84);
+        }
+
+        ctx.restore();
+      } catch (err) {
+        try { ctx.restore(); } catch (e) {}
+        drawFallbackCharacter(ctx, who, safeX, safeY, safeScale);
+      }
+    }
+
+    /* ================= نظام التنقل ================= */
+    function closeAllSubsceneModals() {
+      document.querySelectorAll(".subscene-modal").forEach(m => m.classList.remove("open"));
+    }
+
+    function navigateTo(target) {
+      ensureCharactersValid();
+      closeAllSubsceneModals();
+
+      if (target === "wardrobe-sky" || target === "wardrobe-rocky") {
+        state.wardrobeWho = target === "wardrobe-sky" ? "sky" : "rocky";
+        state.page = "wardrobe";
+        const titleEl = document.getElementById("wardrobeTitle");
+        if (titleEl) {
+          titleEl.innerHTML = `خزانة الملابس والشعر — <span class="en-name">${state.chars[state.wardrobeWho].name}</span>`;
+        }
+        const btnS = document.getElementById("btnPickSky");
+        const btnR = document.getElementById("btnPickRocky");
+        if (btnS) btnS.classList.toggle("active", state.wardrobeWho === "sky");
+        if (btnR) btnR.classList.toggle("active", state.wardrobeWho === "rocky");
+        renderWardrobeButtons();
+      } else if (target === "stars") {
+        state.page = "stars";
+        activeMeteor = null;
+      } else {
+        state.page = target;
+      }
+
+      document.querySelectorAll(".page-view").forEach(el => {
+        el.classList.remove("active");
+        el.style.display = "none";
+      });
+      const activeSection = document.getElementById("page-" + state.page);
+      if (activeSection) {
+        activeSection.classList.add("active");
+        activeSection.style.display = "block";
+      }
+
+      document.querySelectorAll("#topNav button, #bottomNav button").forEach(btn => {
+        const p = btn.dataset.page;
+        const isMatch = p === target || (state.page === "wardrobe" && p === "wardrobe-" + state.wardrobeWho);
+        btn.classList.toggle("active", Boolean(isMatch));
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAllScenes();
+    }
+
+    document.querySelectorAll("#topNav button, #bottomNav button").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        navigateTo(btn.dataset.page);
+      });
+    });
+
+    /* ================= 1. الصالون ================= */
+    let salonActionEffect = {
+      type: null, // "strawberry" | "kiss" | "hug" | null
+      timer: 0
+    };
+
+    function syncSalonActionButtonsUi() {
+      const sBtn = document.getElementById("btnSalonStrawberry");
+      const kBtn = document.getElementById("btnSalonKiss");
+      const hBtn = document.getElementById("btnSalonHug");
+
+      if (sBtn) {
+        const active = salonActionEffect.type === "strawberry";
+        sBtn.textContent = active ? "🍓 إطعام فراولة: إيقاف" : "🍓 إطعام فراولة: تشغيل";
+        sBtn.classList.toggle("active", active);
+      }
+      if (kBtn) {
+        const active = salonActionEffect.type === "kiss";
+        kBtn.textContent = active ? "💋 إعطاء قبلة: إيقاف" : "💋 إعطاء قبلة: تشغيل";
+        kBtn.classList.toggle("active", active);
+      }
+      if (hBtn) {
+        const active = salonActionEffect.type === "hug";
+        hBtn.textContent = active ? "🤗 عناق: إيقاف" : "🤗 عناق: تشغيل";
+        hBtn.classList.toggle("active", active);
+      }
+    }
+
+    function toggleSalonAction(type, label) {
+      if (salonActionEffect.type === type) {
+        salonActionEffect = { type: null, timer: 0 };
+        syncSalonActionButtonsUi();
+        renderSalonScene();
+        if (!state.salonVisibleMessage || !state.salonVisibleMessage.text) {
+          document.getElementById("salonMsg").innerHTML =
+            `تم إيقاف التأثير — اضغطي في أي مكان لتحريك <span class="en-name">Sky</span> و <span class="en-name">Rocky</span>.`;
+        }
+        return;
+      }
+
+      if (type === "kiss" || type === "hug") {
+        const mid = (state.chars.sky.x + state.chars.rocky.x) / 2;
+        state.chars.sky.x = mid - (type === "hug" ? 24 : 30);
+        state.chars.rocky.x = mid + (type === "hug" ? 24 : 30);
+      }
+
+      salonActionEffect = { type, timer: 999999 };
+      syncSalonActionButtonsUi();
+      renderSalonScene();
+      document.getElementById("salonMsg").innerHTML =
+        `تم تشغيل (${label}) بين <span class="en-name">Sky</span> و <span class="en-name">Rocky</span> — اضغطي الزر مرة أخرى للإيقاف.`;
+    }
+
+    function syncSalonMessageBanner() {
+      const el = document.getElementById("salonMsg");
+      if (!el) return;
+      if (state.salonVisibleMessage && state.salonVisibleMessage.text) {
+        const sender = state.salonVisibleMessage.author ? `${state.salonVisibleMessage.author}: ` : "";
+        el.innerHTML = `💌 <span>${sender}${state.salonVisibleMessage.text}</span>`;
+      }
+    }
+
+    function toggleSalonMessageComposer() {
+      const box = document.getElementById("salonMessageComposer");
+      if (!box) return;
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) {
+        if (state.salonVisibleMessage) {
+          const aInput = document.getElementById("salonMsgAuthor");
+          const tInput = document.getElementById("salonMsgText");
+          if (aInput) aInput.value = state.salonVisibleMessage.author || "";
+          if (tInput) tInput.value = state.salonVisibleMessage.text || "";
+        }
+        const tInput = document.getElementById("salonMsgText");
+        if (tInput) tInput.focus();
+      }
+    }
+
+    function publishSalonVisibleMessage() {
+      const aInput = document.getElementById("salonMsgAuthor");
+      const tInput = document.getElementById("salonMsgText");
+      const text = tInput ? tInput.value.trim() : "";
+      const author = aInput ? aInput.value.trim() : "";
+      if (!text) return;
+
+      state.salonVisibleMessage = { author, text };
+      persistSavedPreferences();
+      syncSalonMessageBanner();
+      renderSalonScene();
+    }
+
+    function clearSalonVisibleMessage() {
+      state.salonVisibleMessage = null;
+      const aInput = document.getElementById("salonMsgAuthor");
+      const tInput = document.getElementById("salonMsgText");
+      if (aInput) aInput.value = "";
+      if (tInput) tInput.value = "";
+      persistSavedPreferences();
+      const el = document.getElementById("salonMsg");
+      if (el) {
+        el.innerHTML = `أهلاً بكما في الصالون! اضغطي في أي مكان لتحريك <span class="en-name">Sky</span> و <span class="en-name">Rocky</span>.`;
+      }
+      renderSalonScene();
+    }
+
+    function renderSalonScene() {
+      const c = document.getElementById("salonCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ensureCharactersValid();
+
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = "#111a38";
+      ctx.fillRect(0, 0, c.width, 325);
+      ctx.fillStyle = "#261d40";
+      ctx.fillRect(0, 325, c.width, 115);
+
+      ctx.fillStyle = "rgba(246, 200, 110, 0.16)";
+      ctx.beginPath();
+      ctx.ellipse(c.width / 2, 380, 270, 36, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#8c5828";
+      ctx.fillRect(c.width / 2 - 58, 302, 116, 24);
+
+      const isHugging = salonActionEffect.type === "hug" && salonActionEffect.timer > 0;
+      const isKissing = salonActionEffect.type === "kiss" && salonActionEffect.timer > 0;
+      const isEatingBerry = salonActionEffect.type === "strawberry" && salonActionEffect.timer > 0;
+
+      const midX = (state.chars.sky.x + state.chars.rocky.x) / 2;
+      const skyDrawX = isHugging ? midX - 24 : (isKissing ? midX - 30 : state.chars.sky.x);
+      const rockyDrawX = isHugging ? midX + 24 : (isKissing ? midX + 30 : state.chars.rocky.x);
+      const bob = (isEatingBerry || isHugging) ? Math.sin(state.animTick * 0.28) * 3 : 0;
+
+      drawDoll(ctx, "sky", skyDrawX, state.chars.sky.y + bob, 1.15, {
+        chewing: isEatingBerry
+      });
+      drawDoll(ctx, "rocky", rockyDrawX, state.chars.rocky.y - bob, 1.15, {
+        chewing: isEatingBerry
+      });
+
+      // عناق لطيف باليدين الثنتين حول بعضهما
+      if (isHugging) {
+        const hugY = state.chars.sky.y + 6;
+        ctx.save();
+        ctx.strokeStyle = "#321814";
+        ctx.lineWidth = 8.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(skyDrawX + 16, hugY);
+        ctx.quadraticCurveTo(midX, hugY + 18, rockyDrawX + 12, hugY + 4);
+        ctx.moveTo(rockyDrawX - 16, hugY);
+        ctx.quadraticCurveTo(midX, hugY + 18, skyDrawX - 12, hugY + 4);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#fff4ef";
+        ctx.lineWidth = 4.6;
+        ctx.beginPath();
+        ctx.moveTo(skyDrawX + 16, hugY);
+        ctx.quadraticCurveTo(midX, hugY + 18, rockyDrawX + 12, hugY + 4);
+        ctx.moveTo(rockyDrawX - 16, hugY);
+        ctx.quadraticCurveTo(midX, hugY + 18, skyDrawX - 12, hugY + 4);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ff7597";
+        ctx.font = "bold 22px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("♥", midX, state.chars.sky.y - 98);
+        ctx.restore();
+      }
+
+      // تأثير إطعام الفراولة
+      if (isEatingBerry) {
+        const berryX = (skyDrawX + rockyDrawX) / 2;
+        const berryY = state.chars.sky.y - 12 + Math.sin(state.animTick * 0.22) * 8;
+        ctx.font = "28px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🍓", berryX, berryY);
+      }
+
+      // تأثير إعطاء قبلة
+      if (isKissing) {
+        const kx = (skyDrawX + rockyDrawX) / 2;
+        const ky = state.chars.sky.y - 34;
+        ctx.font = "24px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("💋", kx, ky);
+        ctx.fillStyle = "#ff7597";
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillText("♥", kx, ky - 26);
+      }
+
+      // الرسالة الظاهرة المكتوبة في الصالون
+      if (state.salonVisibleMessage && state.salonVisibleMessage.text) {
+        const text = state.salonVisibleMessage.text;
+        const author = state.salonVisibleMessage.author ? `${state.salonVisibleMessage.author}: ` : "";
+        const fullLabel = `${author}${text}`;
+        ctx.save();
+        ctx.font = "bold 15px Cairo, sans-serif";
+        const boxW = Math.min(c.width - 40, Math.max(220, ctx.measureText(fullLabel).width + 44));
+        const boxX = c.width / 2 - boxW / 2;
+        const boxY = 22;
+
+        ctx.fillStyle = "rgba(18, 25, 52, 0.92)";
+        ctx.strokeStyle = "#ff7597";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, 38, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff8dc";
+        ctx.textAlign = "center";
+        ctx.fillText(`💌 ${fullLabel}`, c.width / 2, boxY + 24);
+        ctx.restore();
+      }
+    }
+
+    document.getElementById("salonCanvas").addEventListener("click", (e) => {
+      const canvas = e.target;
+      const rect = canvas.getBoundingClientRect();
+      const px = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      const py = Math.max(190, Math.min(320, ((e.clientY - rect.top) / rect.height) * canvas.height));
+      state.chars.sky.x = Math.max(80, px - 65);
+      state.chars.sky.y = py;
+      state.chars.rocky.x = Math.min(canvas.width - 80, px + 65);
+      state.chars.rocky.y = py;
+      renderSalonScene();
+    });
+
+    function feedSalon(item) {
+      toggleSalonAction("strawberry", item);
+    }
+
+    function kissInSalon() {
+      toggleSalonAction("kiss", "قبلة لطيفة 💋");
+    }
+
+    function hugInSalon() {
+      toggleSalonAction("hug", "عناق دافئ 🤗");
+    }
+
+    function kissInSalon() {
+      const mid = (state.chars.sky.x + state.chars.rocky.x) / 2;
+      state.chars.sky.x = mid - 30;
+      state.chars.rocky.x = mid + 30;
+      salonActionEffect = { type: "kiss", timer: 95 };
+      renderSalonScene();
+      document.getElementById("salonMsg").innerHTML =
+        `قبلة لطيفة بين <span class="en-name">Sky</span> و <span class="en-name">Rocky</span> 💋♥`;
+    }
+
+    function hugInSalon() {
+      const mid = (state.chars.sky.x + state.chars.rocky.x) / 2;
+      state.chars.sky.x = mid - 24;
+      state.chars.rocky.x = mid + 24;
+      salonActionEffect = { type: "hug", timer: 115 };
+      renderSalonScene();
+      document.getElementById("salonMsg").innerHTML =
+        `عناق دافئ باليدين بين <span class="en-name">Sky</span> و <span class="en-name">Rocky</span> 🤗♥`;
+    }
+
+    document.getElementById("salonCanvas").addEventListener("click", (e) => {
+      const canvas = e.target;
+      const rect = canvas.getBoundingClientRect();
+      const px = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      const py = Math.max(190, Math.min(320, ((e.clientY - rect.top) / rect.height) * canvas.height));
+      state.chars.sky.x = Math.max(80, px - 65);
+      state.chars.sky.y = py;
+      state.chars.rocky.x = Math.min(canvas.width - 80, px + 65);
+      state.chars.rocky.y = py;
+      renderSalonScene();
+    });
+
+    function feedSalon(item) {
+      document.getElementById("salonMsg").innerHTML =
+        `استمتعت <span class="en-name">Sky</span> و <span class="en-name">Rocky</span> بتناول ${item} معاً في الصالون!`;
+    }
+
+    function hugInSalon() {
+      const mid = (state.chars.sky.x + state.chars.rocky.x) / 2;
+      state.chars.sky.x = mid - 26;
+      state.chars.rocky.x = mid + 26;
+      renderSalonScene();
+      document.getElementById("salonMsg").innerHTML =
+        `عناق دافئ بين <span class="en-name">Sky</span> و <span class="en-name">Rocky</span> ♥`;
+    }
+
+    /* ================= 2. الخزانة ================= */
+    document.querySelectorAll("#wardrobeCatTabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#wardrobeCatTabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.wardrobeCat = btn.dataset.cat;
+        renderWardrobeButtons();
+      });
+    });
+
+    function renderWardrobeButtons() {
+      const grid = document.getElementById("wardrobeItemsGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      const target = state.chars[state.wardrobeWho];
+      const items = WARDROBE_DATA[state.wardrobeCat] || [];
+
+      items.forEach(entry => {
+        const label = typeof entry === "string" ? entry : entry.label;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-btn";
+        btn.textContent = label;
+        btn.onclick = () => {
+          if (state.wardrobeCat === "tops") {
+            target.top = label;
+            target.dress = "بدون";
+          } else if (state.wardrobeCat === "bottoms") {
+            target.bottom = label;
+            target.dress = "بدون";
+          } else if (state.wardrobeCat === "dresses") {
+            target.dress = label;
+          } else if (state.wardrobeCat === "hair") {
+            target.hair = label;
+          } else if (state.wardrobeCat === "hairColor") {
+            target.hairColor = entry.value;
+          }
+          persistSavedPreferences();
+          document.getElementById("wardrobeMsg").innerHTML =
+            `تم تحديث إطلالة <span class="en-name">${target.name}</span>: ${label}`;
+          renderAllScenes();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function applyTwinLook() {
+      state.chars.sky.dress = "فستان سماء الليل";
+      state.chars.rocky.dress = "فستان سماء الليل";
+      persistSavedPreferences();
+      document.getElementById("wardrobeMsg").innerHTML =
+        `تم تطبيق تنسيق متناغم سوا لـ <span class="en-name">Sky</span> و <span class="en-name">Rocky</span>!`;
+      renderAllScenes();
+    }
+
+    function resetOriginalLook() {
+      const defaults = createDefaultCharacters();
+      if (state.wardrobeWho === "sky") {
+        state.chars.sky = { ...state.chars.sky, ...defaults.sky };
+      } else {
+        state.chars.rocky = { ...state.chars.rocky, ...defaults.rocky };
+      }
+      persistSavedPreferences();
+      renderAllScenes();
+    }
+
+    function renderWardrobeScene() {
+      const c = document.getElementById("wardrobeCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ensureCharactersValid();
+      ctx.clearRect(0, 0, c.width, c.height);
+      drawDoll(ctx, state.wardrobeWho, c.width / 2, 245, 1.7);
+    }
+
+    /* ================= 3. نمسك يد بعض ================= */
+    const GRIP_MODES = ["تشابك الأصابع", "وعد الخنصر", "نصف قلب ونصف قلب"];
+    const RING_MODES = ["خاتم نجمة فضي", "سوار خيط أحمر", "خاتم لؤلؤي", "سوار ذهبي"];
+    const NAIL_COLORS = [
+      { label: "وردي", hex: "#ff7597" },
+      { label: "عنابي", hex: "#9b2226" },
+      { label: "أحمر", hex: "#e63946" },
+      { label: "لؤلؤي", hex: "#fff8f0" },
+      { label: "ذهبي", hex: "#ffd166" }
+    ];
+
+    function initHandsUI() {
+      const gTab = document.getElementById("gripTabs");
+      GRIP_MODES.forEach((g, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "nav-btn" + (i === 0 ? " active" : "");
+        b.textContent = g;
+        b.onclick = () => {
+          gTab.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          state.gripMode = g;
+          persistSavedPreferences();
+          document.getElementById("handsMsg").textContent = `وضعية اليدين الحالية: ${g}`;
+          renderHandsScene();
+        };
+        gTab.appendChild(b);
+      });
+
+      const rTab = document.getElementById("ringTabs");
+      RING_MODES.forEach((r, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "nav-btn" + (i === 0 ? " active" : "");
+        b.textContent = r;
+        b.onclick = () => {
+          rTab.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          state.ringMode = r;
+          persistSavedPreferences();
+          renderHandsScene();
+        };
+        rTab.appendChild(b);
+      });
+
+      const nTab = document.getElementById("nailTabs");
+      NAIL_COLORS.forEach((n, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "nav-btn" + (i === 0 ? " active" : "");
+        b.textContent = n.label;
+        b.onclick = () => {
+          nTab.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          state.nailHex = n.hex;
+          persistSavedPreferences();
+          renderHandsScene();
+        };
+        nTab.appendChild(b);
+      });
+    }
+
+    function drawHandFiveFingers(ctx, cx, cy, flip, mode) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (flip) ctx.scale(-1, 1);
+
+      if (mode === "تشابك الأصابع") ctx.rotate(0.28);
+      else if (mode === "وعد الخنصر") ctx.rotate(0.18);
+      else if (mode === "نصف قلب ونصف قلب") ctx.rotate(0.42);
+
+      const skin = "#fff1eb";
+      const stroke = "#3a1e18";
+
+      ctx.fillStyle = skin;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-25, 115);
+      ctx.lineTo(-21, 24);
+      ctx.lineTo(21, 24);
+      ctx.lineTo(25, 115);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = state.ringMode.includes("أحمر") ? "#ff4d6d" : "#ffd166";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-22, 56);
+      ctx.lineTo(22, 56);
+      ctx.stroke();
+
+      ctx.fillStyle = skin;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(-24, -24, 48, 52, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      let fingers = [
+        { x: -32, y: -4, w: 12, h: 32, rot: -0.22 },
+        { x: -14, y: -56, w: 11, h: 42, rot: 0.22 },
+        { x: 0, y: -62, w: 11.5, h: 46, rot: 0.26 },
+        { x: 13, y: -56, w: 11, h: 42, rot: 0.3 },
+        { x: 24, y: -42, w: 10, h: 34, rot: 0.34 }
+      ];
+
+      if (mode === "وعد الخنصر") {
+        fingers = [
+          { x: -32, y: -2, w: 12, h: 28, rot: -0.3 },
+          { x: -18, y: -34, w: 11, h: 22, rot: 0.05 },
+          { x: -5, y: -36, w: 11.5, h: 24, rot: 0.05 },
+          { x: 8, y: -34, w: 11, h: 22, rot: 0.08 },
+          { x: 21, y: -58, w: 10.5, h: 46, rot: 0.28 }
+        ];
+      } else if (mode === "نصف قلب ونصف قلب") {
+        fingers = [
+          { x: -24, y: -32, w: 12, h: 36, rot: 0.45 },
+          { x: -12, y: -62, w: 11.5, h: 46, rot: 0.35 },
+          { x: 1, y: -40, w: 11, h: 26, rot: 0.12 },
+          { x: 12, y: -36, w: 11, h: 24, rot: 0.14 },
+          { x: 22, y: -32, w: 10, h: 22, rot: 0.16 }
+        ];
+      }
+
+      fingers.forEach((f, idx) => {
+        ctx.save();
+        ctx.translate(f.x + f.w / 2, f.y + f.h / 2);
+        ctx.rotate(f.rot);
+
+        ctx.fillStyle = skin;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-f.w / 2, -f.h / 2, f.w, f.h, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        if (idx === 3) {
+          ctx.strokeStyle = "#ffd166";
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(-f.w / 2, 2);
+          ctx.lineTo(f.w / 2, 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = state.nailHex;
+        ctx.beginPath();
+        ctx.roundRect(-f.w / 2 + 1.5, -f.h / 2 + 1.5, f.w - 3, 9, 4);
+        ctx.fill();
+
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function renderHandsScene() {
+      const c = document.getElementById("handsCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = "#ffe8b3";
+      ctx.font = "bold 14px Cairo, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`الوضعية: ${state.gripMode} • الإكسسوار: ${state.ringMode}`, c.width / 2, 28);
+
+      const gap = state.gripMode === "نصف قلب ونصف قلب" ? 38 : 32;
+      drawHandFiveFingers(ctx, c.width / 2 - gap, 240, false, state.gripMode);
+      drawHandFiveFingers(ctx, c.width / 2 + gap, 240, true, state.gripMode);
+
+      state.handMarks.forEach(m => {
+        ctx.fillStyle = "#ffd166";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText(m.sym, m.x, m.y);
+      });
+    }
+
+    let drawingOnHands = false;
+    const handsEl = document.getElementById("handsCanvas");
+    handsEl.addEventListener("pointerdown", () => { drawingOnHands = true; });
+    handsEl.addEventListener("pointerup", () => { drawingOnHands = false; });
+    handsEl.addEventListener("pointermove", (e) => {
+      if (!drawingOnHands) return;
+      const rect = handsEl.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * handsEl.width;
+      const y = ((e.clientY - rect.top) / rect.height) * handsEl.height;
+      state.handMarks.push({ sym: "•", x, y });
+      renderHandsScene();
+    });
+
+    function addStamp(sym) {
+      state.handMarks.push({
+        sym,
+        x: 165 + Math.random() * 150,
+        y: 170 + Math.random() * 120
+      });
+      renderHandsScene();
+    }
+
+    function clearHandArt() {
+      state.handMarks = [];
+      renderHandsScene();
+    }
+
+    /* ================= 4. نتفرج على النجوم ================= */
+    const NIGHT_QUOTES = [
+      "نجمة الصداقة: مهما مرت الأيام تبقى Sky و Rocky أجمل رفيقتين تحت هذه السماء.",
+      "نجمة البحر: صوت الأمواج الهادئ مع ضوء النجوم يجمعكما في لحظة لا تُنسى.",
+      "نجمة الأمنيات: أغمضا أعينكما وتمنّيا أمنية جميلة مع مرور الشهاب!"
+    ];
+    let activeMeteor = null;
+
+    function renderStarsScene() {
+      const c = document.getElementById("starsCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ensureCharactersValid();
+
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, 235);
+      skyGrad.addColorStop(0, "#040819");
+      skyGrad.addColorStop(1, "#12244c");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, c.width, 235);
+
+      const seaGrad = ctx.createLinearGradient(0, 235, 0, 355);
+      seaGrad.addColorStop(0, "#0b3c66");
+      seaGrad.addColorStop(1, "#146599");
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, 235, c.width, 120);
+
+      ctx.fillStyle = "#d8b88a";
+      ctx.fillRect(0, 355, c.width, 85);
+
+      ctx.fillStyle = "rgba(255, 243, 196, 0.25)";
+      for (let ry = 248; ry < 345; ry += 14) {
+        ctx.fillRect(110 - (ry - 240) * 0.15, ry, 24 + (ry - 240) * 0.25, 4);
+      }
+
+      ctx.fillStyle = "#fff4c8";
+      ctx.beginPath();
+      ctx.arc(120, 65, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      const manyStars = [];
+      for (let i = 0; i < 68; i++) {
+        const sx = 24 + ((i * 173) % (c.width - 48));
+        const sy = 14 + ((i * 89) % 208);
+        const sr = i % 5 === 0 ? 3.5 : (i % 2 === 0 ? 2.2 : 1.5);
+        manyStars.push([sx, sy, sr]);
+      }
+
+      if (state.showConstellations) {
+        ctx.strokeStyle = "rgba(255, 209, 102, 0.35)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const [sx, sy] = manyStars[k * 6];
+          if (k === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      }
+
+      manyStars.forEach(([sx, sy, sr]) => {
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (activeMeteor) {
+        ctx.strokeStyle = "#fff8d6";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(activeMeteor.x, activeMeteor.y);
+        ctx.lineTo(activeMeteor.x - 55, activeMeteor.y + 22);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#8b2635";
+      ctx.beginPath();
+      ctx.roundRect(335, 368, 190, 26, 8);
+      ctx.fill();
+
+      drawDoll(ctx, "sky", 390, 326, 0.96, { sitting: true });
+      drawDoll(ctx, "rocky", 470, 326, 0.96, { sitting: true });
+
+      // رسم سماعة السلك الموصولة بـ Sky و Rocky عند الجلوس أمام البحر
+      if (state.wiredHeadphones) {
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(390, 294, 15, Math.PI, 0);
+        ctx.arc(470, 294, 15, Math.PI, 0);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#7ef2dc";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(405, 296);
+        ctx.quadraticCurveTo(430, 344, 430, 376);
+        ctx.moveTo(455, 296);
+        ctx.quadraticCurveTo(430, 344, 430, 376);
+        ctx.stroke();
+
+        // المسجل الصغير بجانبهما على الشاطئ
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(406, 366, 48, 22, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        if (state.casPlaying) {
+          const track = CAS_TRACKS[state.casTrackIdx] || CAS_TRACKS[0];
+          const pulse = Math.sin(state.animTick * 0.2) * 4;
+          ctx.fillStyle = "#ffd166";
+          ctx.font = "bold 14px sans-serif";
+          ctx.fillText("♪", 430 + pulse, 352);
+
+          ctx.fillStyle = "#fff8dc";
+          ctx.font = "bold 13px Cairo, sans-serif";
+          ctx.fillText(`♪ ${track.title} (سماعة سلك)`, c.width / 2, 24);
+        }
+      }
+    }
+
+    document.getElementById("starsCanvas").addEventListener("click", () => {
+      const q = NIGHT_QUOTES[Math.floor(Math.random() * NIGHT_QUOTES.length)];
+      document.getElementById("starsMsg").textContent = q;
+    });
+
+    function launchShootingStar() {
+      activeMeteor = { x: 760, y: 40 };
+      renderStarsScene();
+    }
+
+    function toggleConstellations() {
+      state.showConstellations = !state.showConstellations;
+      persistSavedPreferences();
+      renderStarsScene();
+    }
+
+    /* ================= 5. نتمشى سوا + القرب من الأماكن + الحديقة + المطعم + البيت ================= */
+    const LANDMARKS = [
+      { id: "market", name: "الأسواق", startX: 90, width: 560, color: "#4a3f6b", roof: "#f6c86e", icon: "🛍️" },
+      { id: "park", name: "الحديقة", startX: 770, width: 580, color: "#1f5c43", roof: "#7ef2dc", icon: "🌷" },
+      { id: "restaurant", name: "المطاعم", startX: 1470, width: 560, color: "#6e2c39", roof: "#ff7597", icon: "🍽️" },
+      { id: "cats", name: "ركن القطط", startX: 2150, width: 520, color: "#3d345b", roof: "#ffd166", icon: "🐱" },
+      { id: "beach", name: "البحر والنجوم", startX: 2790, width: 640, color: "#114b78", roof: "#90e0ef", icon: "🌊" },
+      { id: "house", name: "البيت", startX: 3530, width: 580, color: "#5c3d2e", roof: "#ffb703", icon: "🏡" }
+    ];
+
+    function updateProximityButtons() {
+      ensureCharactersValid();
+      const sX = state.chars.sky.walkX;
+      const rX = state.chars.rocky.walkX;
+
+      const near = (id, margin = 95) => {
+        const lm = LANDMARKS.find(item => item.id === id);
+        if (!lm) return false;
+        const left = lm.startX - margin;
+        const right = lm.startX + lm.width + margin;
+        return (sX >= left && sX <= right) || (rX >= left && rX <= right);
+      };
+
+      const toggleEl = (id, show) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle("hidden", !show);
+      };
+
+      toggleEl("ctxBtnPark", near("park", 95));
+      toggleEl("ctxBtnRestaurant", near("restaurant", 95));
+      toggleEl("ctxBtnMarket", near("market", 95));
+      toggleEl("ctxBtnHouse", near("house", 95));
+      toggleEl("ctxBtnBeachStars", near("beach", 105));
+
+      const showCatFood = near("cats", 100);
+      toggleEl("ctxBtnCatChicken", showCatFood);
+      toggleEl("ctxBtnCatMeat", showCatFood);
+
+      const nearBallOrPark = near("park", 95) || Math.abs(sX - state.parkBall.x) < 150 || Math.abs(rX - state.parkBall.x) < 150;
+      toggleEl("btnKickBallContext", nearBallOrPark);
+
+      syncHandButtonsUi();
+    }
+
+    function syncHandButtonsUi() {
+      const holdBtn = document.getElementById("btnHoldHand");
+      const releaseBtn = document.getElementById("btnReleaseHand");
+      if (holdBtn) holdBtn.classList.toggle("hidden", Boolean(state.holdingHands));
+      if (releaseBtn) releaseBtn.classList.toggle("hidden", !state.holdingHands);
+    }
+
+    function setWalkWeather(mode) {
+      state.walkWeather = mode;
+      if (mode === "rain" && (!Array.isArray(state.rainDrops) || state.rainDrops.length === 0)) {
+        const wc = document.getElementById("walkCanvas");
+        const maxW = wc ? wc.width : 960;
+        const maxH = wc ? wc.height : 480;
+        state.rainDrops = Array.from({ length: 90 }, () => ({
+          x: Math.random() * maxW,
+          y: Math.random() * maxH,
+          speed: 6 + Math.random() * 5
+        }));
+      }
+      const bRain = document.getElementById("weatherBtnRain");
+      const bSun = document.getElementById("weatherBtnSun");
+      const bMoon = document.getElementById("weatherBtnMoonStars");
+      if (bRain) bRain.classList.toggle("active", mode === "rain");
+      if (bSun) bSun.classList.toggle("active", mode === "sun");
+      if (bMoon) bMoon.classList.toggle("active", mode === "moon_stars");
+      renderWalkScene();
+    }
+
+    function dropCatFood(foodType) {
+      ensureCharactersValid();
+      const leader = state.chars[state.driver] || state.chars.sky;
+      const fx = Math.max(2200, Math.min(2560, leader.walkX + 45));
+      const fy = 384;
+      state.catFoods.push({
+        type: foodType,
+        x: fx,
+        y: fy,
+        remaining: 100
+      });
+      const label = foodType === "chicken" ? "دجاج 🍗" : "لحم 🥩";
+      const msg = document.getElementById("walkMsg");
+      if (msg) {
+        msg.textContent = `تم تقديم ${label} للقطط — القطط تقترب وتأكل بسعادة!`;
+      }
+      renderWalkScene();
+    }
+
+    function isNearLandmark(id, margin = 95) {
+      ensureCharactersValid();
+      const lm = LANDMARKS.find(item => item.id === id);
+      if (!lm) return false;
+      const left = lm.startX - margin;
+      const right = lm.startX + lm.width + margin;
+      const sX = state.chars.sky.walkX;
+      const rX = state.chars.rocky.walkX;
+      return (sX >= left && sX <= right) || (rX >= left && rX <= right);
+    }
+
+    function openPlaceModal(kind) {
+      if (!isNearLandmark(kind, 110)) return;
+      if (kind === "restaurant") {
+        updateEnergyBarsUI();
+        renderRestaurantScene();
+      } else if (kind === "market") {
+        renderShopButtons();
+        renderShopPreview();
+      } else if (kind === "park") {
+        renderIndoorParkScene();
+      } else if (kind === "house") {
+        renderHouseDecorButtons();
+        setTvChannel(state.tvChannel);
+        switchHouseRoom(state.houseRoom || "bedroom");
+      }
+      document.getElementById("modal-" + kind).classList.add("open");
+    }
+
+    function closePlaceModal(kind) {
+      document.getElementById("modal-" + kind).classList.remove("open");
+      renderAllScenes();
+    }
+
+    /* ================= المطعم + الطاقة + تأكيل بعض باليد ================= */
+    function updateEnergyBarsUI() {
+      ensureCharactersValid();
+      const sE = Math.round(state.chars.sky.energy);
+      const rE = Math.round(state.chars.rocky.energy);
+
+      const sLbl = document.getElementById("skyEnergyLabel");
+      const rLbl = document.getElementById("rockyEnergyLabel");
+      const sBar = document.getElementById("skyEnergyBar");
+      const rBar = document.getElementById("rockyEnergyBar");
+
+      if (sLbl) sLbl.textContent = `${sE}%`;
+      if (rLbl) rLbl.textContent = `${rE}%`;
+      if (sBar) sBar.style.width = `${sE}%`;
+      if (rBar) rBar.style.width = `${rE}%`;
+    }
+
+    function eatMenuDish(dishName, icon, gain) {
+      ensureCharactersValid();
+      state.diningDish = dishName;
+      state.diningIcon = icon;
+      state.diningChewPhase = 36;
+      state.chars.sky.energy = Math.min(100, state.chars.sky.energy + gain);
+      state.chars.rocky.energy = Math.min(100, state.chars.rocky.energy + gain);
+      persistSavedPreferences();
+      updateEnergyBarsUI();
+      document.getElementById("restaurantMsg").innerHTML =
+        `<span class="en-name">Sky</span> و <span class="en-name">Rocky</span> يأكلان ${dishName} ${icon} وارتفعت طاقتهما (+${gain}%)!`;
+      renderRestaurantScene();
+    }
+
+    function handFeedEachOther() {
+      ensureCharactersValid();
+      state.handFeedFrom = state.handFeedFrom === "sky" ? "rocky" : "sky";
+      const feeder = state.chars[state.handFeedFrom];
+      const receiver = state.chars[state.handFeedFrom === "sky" ? "rocky" : "sky"];
+
+      state.handFeedPhase = 42;
+      state.diningChewPhase = 42;
+      receiver.energy = Math.min(100, receiver.energy + 15);
+      feeder.energy = Math.min(100, feeder.energy + 8);
+      persistSavedPreferences();
+      updateEnergyBarsUI();
+      document.getElementById("restaurantMsg").innerHTML =
+        `<span class="en-name">${feeder.name}</span> تُأكّل <span class="en-name">${receiver.name}</span> باليد (${state.diningDish} ${state.diningIcon})!`;
+      renderRestaurantScene();
+    }
+
+    function renderRestaurantScene() {
+      const c = document.getElementById("restaurantCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ensureCharactersValid();
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = "#2b1628";
+      ctx.fillRect(0, 0, c.width, 235);
+      ctx.fillStyle = "#4a2525";
+      ctx.fillRect(0, 235, c.width, 95);
+
+      ctx.fillStyle = "#a46334";
+      ctx.beginPath();
+      ctx.roundRect(220, 222, 340, 22, 8);
+      ctx.fill();
+      ctx.fillRect(262, 244, 18, 56);
+      ctx.fillRect(500, 244, 18, 56);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(390, 216, 54, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = "22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(state.diningIcon, 390, 219);
+
+      const chewing = state.diningChewPhase > 0;
+      const bob = chewing ? Math.sin(state.animTick * 0.35) * 3.5 : 0;
+      const skyReaching = state.handFeedPhase > 0 && state.handFeedFrom === "sky";
+      const rockyReaching = state.handFeedPhase > 0 && state.handFeedFrom === "rocky";
+
+      drawDoll(ctx, "sky", 300, 195 + bob, 0.92, {
+        sitting: true,
+        chewing,
+        reachArm: skyReaching
+      });
+      drawDoll(ctx, "rocky", 480, 195 - bob, 0.92, {
+        sitting: true,
+        chewing,
+        reachArm: rockyReaching
+      });
+
+      if (state.handFeedPhase > 0) {
+        const progress = 1 - state.handFeedPhase / 42;
+        const fx = state.handFeedFrom === "sky" ? 320 + progress * 135 : 460 - progress * 135;
+        const fy = 175 - Math.sin(progress * Math.PI) * 16;
+        ctx.font = "20px sans-serif";
+        ctx.fillText(state.diningIcon, fx, fy);
+      }
+
+      ctx.fillStyle = "#ffe8b3";
+      ctx.font = "bold 14px Cairo, sans-serif";
+      ctx.fillText(`الطبق الحالي: ${state.diningDish} ${state.diningIcon}`, c.width / 2, 28);
+    }
+
+    /* ================= البيت: غرفة النوم، الصالة والتلفزيون والريموت، متجر البيت ================= */
+    function switchHouseRoom(room) {
+      state.houseRoom = room;
+      document.querySelectorAll("#houseRoomTabs button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.room === room);
+      });
+      ["bedroom", "living", "store"].forEach(r => {
+        const el = document.getElementById("houseRoom-" + r);
+        if (el) el.classList.toggle("hidden", r !== room);
+      });
+      renderHouseRooms();
+    }
+
+    function setSleepMode(mode) {
+      state.sleepMode = mode;
+      persistSavedPreferences();
+      const msg = document.getElementById("bedroomMsg");
+      if (msg) {
+        if (mode === "hug") {
+          msg.innerHTML = `<span class="en-name">Sky</span> و <span class="en-name">Rocky</span> نائمتان على السرير مع عناق دافئ 🤗`;
+        } else if (mode === "side") {
+          msg.innerHTML = `<span class="en-name">Sky</span> و <span class="en-name">Rocky</span> نائمتان جنب بعض على السرير بدون عناق 🛏️`;
+        } else {
+          msg.innerHTML = `<span class="en-name">Sky</span> و <span class="en-name">Rocky</span> واقفتان في غرفة النوم المزيّنة.`;
+        }
+      }
+      renderBedroomScene();
+    }
+
+    function renderBedroomScene() {
+      const c = document.getElementById("bedroomCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ensureCharactersValid();
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // جدار الغرفة بالصبغة المختارة
+      ctx.fillStyle = state.houseDecor.wallPaint;
+      ctx.fillRect(0, 0, c.width, 230);
+
+      // أرضية خشبية دافئة
+      ctx.fillStyle = "#3c271e";
+      ctx.fillRect(0, 230, c.width, 100);
+
+      // سجادة مزخرفة في وسط الغرفة
+      ctx.fillStyle = state.houseDecor.rugColor;
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(390, 282, 165, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // رف كتب وملصقات وتمثال وزهور على الجدار
+      ctx.fillStyle = "#ffd166";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("★", 110, 74);
+      ctx.fillStyle = "#ff7597";
+      ctx.fillText("♥", 145, 92);
+      ctx.fillStyle = "#7ef2dc";
+      ctx.fillText("✦", 125, 112);
+
+      // رف كتب
+      ctx.fillStyle = "#8c5828";
+      ctx.fillRect(540, 88, 150, 10);
+      const bookColors = ["#ff7597", "#7ef2dc", "#ffd166", "#c8b6ff", "#f94144"];
+      bookColors.forEach((bc, idx) => {
+        ctx.fillStyle = bc;
+        ctx.fillRect(550 + idx * 24, 62, 18, 26);
+      });
+
+      // تمثال ديكوري صغير على رف جانبي
+      ctx.fillStyle = "#6d4c3d";
+      ctx.fillRect(620, 152, 70, 8);
+      ctx.fillStyle = state.houseDecor.statueStyle === "قمر ذهبي" ? "#ffd166" : "#ff8fab";
+      ctx.beginPath();
+      ctx.arc(655, 134, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // مزهريات زهور
+      [75, 705].forEach(fx => {
+        ctx.fillStyle = "#90be6d";
+        ctx.fillRect(fx - 10, 204, 20, 22);
+        ctx.fillStyle = state.houseDecor.flowerColor;
+        ctx.beginPath();
+        ctx.arc(fx - 6, 196, 7, 0, Math.PI * 2);
+        ctx.arc(fx + 6, 196, 7, 0, Math.PI * 2);
+        ctx.arc(fx, 188, 7, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // السرير
+      ctx.fillStyle = "#6f4528";
+      ctx.beginPath();
+      ctx.roundRect(235, 142, 230, 108, 12);
+      ctx.fill();
+
+      // لوح رأس السرير
+      ctx.fillStyle = "#4a2c18";
+      ctx.fillRect(235, 122, 230, 24);
+
+      // وسادتان
+      ctx.fillStyle = "#fff8f0";
+      ctx.beginPath();
+      ctx.roundRect(255, 148, 86, 26, 8);
+      ctx.roundRect(359, 148, 86, 26, 8);
+      ctx.fill();
+
+      // غطاء السرير
+      ctx.fillStyle = state.houseDecor.bedCover;
+      ctx.beginPath();
+      ctx.roundRect(245, 180, 210, 64, 10);
+      ctx.fill();
+
+      // رسم قطوة البيت اللطيفة
+      const drawHouseCat = (cx, cy, sleepingCat = false) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = "#ffcdb2";
+        ctx.strokeStyle = "#3a1e18";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 14, 9, 0, 0, Math.PI * 2);
+        ctx.arc(12, -5, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // أذنا القطوة
+        ctx.beginPath();
+        ctx.moveTo(7, -11);
+        ctx.lineTo(10, -19);
+        ctx.lineTo(14, -12);
+        ctx.moveTo(15, -12);
+        ctx.lineTo(19, -19);
+        ctx.lineTo(21, -11);
+        ctx.fill();
+        ctx.stroke();
+
+        if (sleepingCat) {
+          ctx.beginPath();
+          ctx.moveTo(9, -5);
+          ctx.lineTo(15, -5);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#111827";
+          ctx.beginPath();
+          ctx.arc(11, -5, 1.5, 0, Math.PI * 2);
+          ctx.arc(16, -5, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      if (state.sleepMode === "hug") {
+        // نوم متوازٍ جنباً إلى جنب (||) مع عناق لطيف
+        drawDoll(ctx, "sky", 322, 192, 0.76, { lyingAngle: 0, sleeping: true, hideName: true });
+        drawDoll(ctx, "rocky", 378, 192, 0.76, { lyingAngle: 0, sleeping: true, hideName: true });
+        drawHouseCat(422, 206, true);
+        ctx.fillStyle = "#ff7597";
+        ctx.font = "bold 18px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("♥", 350, 142);
+      } else if (state.sleepMode === "side") {
+        // نوم متوازٍ جنباً إلى جنب (||) بدون عناق
+        drawDoll(ctx, "sky", 305, 192, 0.76, { lyingAngle: 0, sleeping: true, hideName: true });
+        drawDoll(ctx, "rocky", 395, 192, 0.76, { lyingAngle: 0, sleeping: true, hideName: true });
+        drawHouseCat(432, 206, true);
+      } else {
+        drawDoll(ctx, "sky", 300, 192, 0.85);
+        drawDoll(ctx, "rocky", 400, 192, 0.85);
+        drawHouseCat(state.houseCat.x, state.houseCat.y, false);
+      }
+    }
+
+    function changeTvChannel(delta) {
+      const next = (state.tvChannel + delta + TV_CHANNELS.length) % TV_CHANNELS.length;
+      setTvChannel(next);
+    }
+
+    function setTvChannel(idx) {
+      state.tvChannel = idx;
+      persistSavedPreferences();
+      const lbl = document.getElementById("tvChannelLabel");
+      if (lbl) lbl.textContent = TV_CHANNELS[idx];
+      renderLivingScene();
+    }
+
+    function toggleTvMute() {
+      state.tvSoundOn = !state.tvSoundOn;
+      persistSavedPreferences();
+      const btn = document.getElementById("tvSoundBtn");
+      if (btn) btn.textContent = state.tvSoundOn ? "🔊 الصوت مفعل" : "🔇 مكتوم";
+    }
+
+    function renderLivingScene() {
+      const c = document.getElementById("livingCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ensureCharactersValid();
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // جدار الصالة وأرضيتها
+      ctx.fillStyle = state.houseDecor.wallPaint;
+      ctx.fillRect(0, 0, c.width, 225);
+      ctx.fillStyle = "#2b213a";
+      ctx.fillRect(0, 225, c.width, 95);
+
+      ctx.fillStyle = state.houseDecor.rugColor;
+      ctx.beginPath();
+      ctx.ellipse(430, 268, 175, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // شاشة التلفزيون المرسومة بالكامل مع مقاطع كرتون متحركة
+      ctx.fillStyle = "#111827";
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(245, 32, 290, 152, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(253, 40, 274, 136, 8);
+      ctx.clip();
+
+      const t = state.animTick * 0.08;
+      if (state.tvChannel === 0) {
+        // كرتون كلاسيكي: شخصية تجري خلف كرة/نجمة
+        ctx.fillStyle = "#ffedd5";
+        ctx.fillRect(253, 40, 274, 136);
+        const runnerX = 285 + ((Math.sin(t) + 1) / 2) * 160;
+        ctx.fillStyle = "#e63946";
+        ctx.beginPath();
+        ctx.arc(runnerX, 118, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1d3557";
+        ctx.beginPath();
+        ctx.arc(runnerX + 46, 118 + Math.sin(t * 2) * 8, 15, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (state.tvChannel === 1) {
+        // مغامرة الفضاء والنجوم
+        ctx.fillStyle = "#070b24";
+        ctx.fillRect(253, 40, 274, 136);
+        for (let i = 0; i < 18; i++) {
+          ctx.fillStyle = "#ffd166";
+          ctx.fillRect(262 + ((i * 37) % 255), 48 + ((i * 29) % 115), 3, 3);
+        }
+        const shipX = 280 + ((Math.cos(t) + 1) / 2) * 170;
+        ctx.fillStyle = "#7ef2dc";
+        ctx.beginPath();
+        ctx.ellipse(shipX, 108, 26, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (state.tvChannel === 2) {
+        // أصدقاء الحيوانات اللطيفة
+        ctx.fillStyle = "#d8f3dc";
+        ctx.fillRect(253, 40, 274, 136);
+        ctx.fillStyle = "#95d5b2";
+        ctx.fillRect(253, 132, 274, 44);
+        const hop = Math.abs(Math.sin(t * 1.5)) * 16;
+        ctx.fillStyle = "#ff8fab";
+        ctx.beginPath();
+        ctx.arc(345, 116 - hop, 17, 0, Math.PI * 2);
+        ctx.arc(435, 116 - hop * 0.7, 17, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // كرتون باستيل
+        ctx.fillStyle = "#fae1dd";
+        ctx.fillRect(253, 40, 274, 136);
+        ctx.fillStyle = "#cdb4db";
+        ctx.beginPath();
+        ctx.arc(390 + Math.sin(t) * 45, 108, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(390 - Math.sin(t) * 45, 108, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // أريكة الصالة وجلوس Sky و Rocky
+      ctx.fillStyle = "#5c3b6e";
+      ctx.beginPath();
+      ctx.roundRect(265, 226, 250, 44, 12);
+      ctx.fill();
+
+      // صحن أكل القطوة في الصالة
+      ctx.fillStyle = "#e2e8f0";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(575, 266, 24, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ff8fab";
+      ctx.beginPath();
+      ctx.ellipse(575, 264, 17, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // القطوة تمشي وتلعب في الصالة
+      ctx.save();
+      ctx.translate(state.houseCat.x, state.houseCat.y + Math.abs(Math.sin(state.animTick * 0.14)) * 5);
+      ctx.fillStyle = "#ffcdb2";
+      ctx.strokeStyle = "#3a1e18";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 15, 9.5, 0, 0, Math.PI * 2);
+      ctx.arc(13, -5, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(8, -11);
+      ctx.lineTo(11, -19);
+      ctx.lineTo(15, -12);
+      ctx.moveTo(16, -12);
+      ctx.lineTo(20, -19);
+      ctx.lineTo(22, -11);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      drawDoll(ctx, "sky", 345, 206, 0.88, { sitting: true });
+      drawDoll(ctx, "rocky", 435, 206, 0.88, { sitting: true });
+    }
+
+    const HOUSE_DECOR_CATALOG = [
+      { label: "صبغة ليلية", apply: () => { state.houseDecor.wallPaint = "#241d42"; } },
+      { label: "صبغة وردية", apply: () => { state.houseDecor.wallPaint = "#4a2338"; } },
+      { label: "صبغة سماوية", apply: () => { state.houseDecor.wallPaint = "#19364a"; } },
+      { label: "سجاد عنابي", apply: () => { state.houseDecor.rugColor = "#9b2226"; } },
+      { label: "سجاد ذهبي", apply: () => { state.houseDecor.rugColor = "#b58328"; } },
+      { label: "غطاء سرير وردي", apply: () => { state.houseDecor.bedCover = "#ff8fab"; } },
+      { label: "غطاء سرير نعناعي", apply: () => { state.houseDecor.bedCover = "#7ef2dc"; } },
+      { label: "زهور وردية", apply: () => { state.houseDecor.flowerColor = "#ff7597"; } },
+      { label: "زهور صفراء", apply: () => { state.houseDecor.flowerColor = "#ffd166"; } },
+      { label: "تمثال قمر ذهبي", apply: () => { state.houseDecor.statueStyle = "قمر ذهبي"; } },
+      { label: "تمثال قلب وردي", apply: () => { state.houseDecor.statueStyle = "قلب وردي"; } }
+    ];
+
+    function renderHouseDecorButtons() {
+      const box = document.getElementById("houseDecorButtons");
+      if (!box) return;
+      box.innerHTML = "";
+      HOUSE_DECOR_CATALOG.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-btn text-xs";
+        btn.textContent = item.label;
+        btn.onclick = () => {
+          item.apply();
+          persistSavedPreferences();
+          const msg = document.getElementById("houseStoreMsg");
+          if (msg) msg.textContent = `تم تطبيق (${item.label}) على البيت فوراً!`;
+          renderHouseRooms();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderStorePreviewScene() {
+      const c = document.getElementById("storePreviewCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = state.houseDecor.wallPaint;
+      ctx.fillRect(0, 0, c.width, 185);
+      ctx.fillStyle = "#3c271e";
+      ctx.fillRect(0, 185, c.width, 85);
+
+      ctx.fillStyle = state.houseDecor.rugColor;
+      ctx.beginPath();
+      ctx.ellipse(390, 224, 150, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#6f4528";
+      ctx.fillRect(140, 130, 150, 65);
+      ctx.fillStyle = state.houseDecor.bedCover;
+      ctx.fillRect(146, 154, 138, 38);
+
+      ctx.fillStyle = state.houseDecor.flowerColor;
+      ctx.beginPath();
+      ctx.arc(580, 165, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fff8dc";
+      ctx.font = "bold 15px Cairo, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("معاينة مباشرة لصبغة وأثاث وسجاد وزهور البيت", c.width / 2, 32);
+    }
+
+    function renderHouseRooms() {
+      renderBedroomScene();
+      renderLivingScene();
+      renderStorePreviewScene();
+    }
+
+    /* ================= السوق ================= */
+    function setShopTarget(who) {
+      state.shopWho = who;
+      document.getElementById("shopWhoSky").classList.toggle("active", who === "sky");
+      document.getElementById("shopWhoRocky").classList.toggle("active", who === "rocky");
+      renderShopPreview();
+    }
+
+    function renderShopButtons() {
+      const box = document.getElementById("shopCatalogButtons");
+      if (!box) return;
+      box.innerHTML = "";
+      SHOP_ITEMS.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-btn";
+        btn.textContent = item.label;
+        btn.onclick = () => {
+          const ch = state.chars[state.shopWho];
+          if (item.type === "dress") {
+            ch.dress = item.label;
+          } else if (item.type === "top") {
+            ch.top = item.label;
+            ch.dress = "بدون";
+          } else if (item.type === "bottom") {
+            ch.bottom = item.label;
+            ch.dress = "بدون";
+          }
+          persistSavedPreferences();
+          document.getElementById("shopMsg").innerHTML =
+            `تم شراء وإلباس <span class="en-name">${ch.name}</span>: ${item.label} ✨`;
+          renderShopPreview();
+          renderAllScenes();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderShopPreview() {
+      const c = document.getElementById("shopPreviewCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ensureCharactersValid();
+      ctx.clearRect(0, 0, c.width, c.height);
+      drawDoll(ctx, state.shopWho, c.width / 2, 175, 1.25);
+    }
+
+    /* ================= الحديقة الداخلية ================= */
+    function setParkActor(who) {
+      state.parkActor = who;
+      document.getElementById("parkActorSky").classList.toggle("active", who === "sky");
+      document.getElementById("parkActorRocky").classList.toggle("active", who === "rocky");
+      document.getElementById("parkIndoorMsg").innerHTML =
+        `التحكم الآن مخصص لـ <span class="en-name">${state.chars[who].name}</span> داخل الحديقة.`;
+      renderIndoorParkScene();
+    }
+
+    function toggleParkLinkHands() {
+      state.parkLinkHands = !state.parkLinkHands;
+      const btn = document.getElementById("parkLinkHandsBtn");
+      if (btn) {
+        btn.textContent = state.parkLinkHands ? "✋ فلت اليد بالحديقة" : "🤝 مسك اليد بالحديقة";
+        btn.classList.toggle("active", state.parkLinkHands);
+      }
+      if (state.parkLinkHands) {
+        const leader = state.parkPlayers[state.parkActor];
+        const partner = state.parkPlayers[state.parkActor === "sky" ? "rocky" : "sky"];
+        partner.onSwing = leader.onSwing;
+        partner.slideState = leader.slideState;
+        partner.slideProgress = leader.slideProgress;
+        partner.x = Math.min(680, leader.x + 48);
+        partner.y = leader.y;
+      }
+      document.getElementById("parkIndoorMsg").textContent = state.parkLinkHands
+        ? "تم ربط اليدين بالحديقة! تحريك الشخصية سيصعد أو يتزحلق مع الشريك."
+        : "تم فلت اليدين بالحديقة؛ كل شخصية تتحرك باستقلال.";
+      renderIndoorParkScene();
+    }
+
+    function applySlideStepToPlayer(p, deltaClimb = 0.34) {
+      p.onSwing = false;
+      if (p.slideState === "none") {
+        p.slideState = "climbing";
+        p.slideProgress = Math.min(1, deltaClimb);
+        p.x = 126;
+        p.y = 258;
+        if (p.slideProgress >= 1) {
+          p.slideProgress = 1;
+          p.slideState = "top";
+        }
+      } else if (p.slideState === "climbing") {
+        p.slideProgress = Math.min(1, p.slideProgress + deltaClimb);
+        if (p.slideProgress >= 1) {
+          p.slideState = "top";
+        }
+      } else if (p.slideState === "top") {
+        p.slideState = "sliding";
+        p.slideProgress = 0.04;
+      } else if (p.slideState === "sliding") {
+        p.slideProgress = Math.min(1, p.slideProgress + 0.16);
+      }
+    }
+
+    function climbSlideStep() {
+      const p = state.parkPlayers[state.parkActor];
+      const partner = state.parkPlayers[state.parkActor === "sky" ? "rocky" : "sky"];
+      p.onSwing = false;
+      if (p.slideState === "sliding") {
+        p.slideState = "climbing";
+        p.slideProgress = 0.25;
+      } else if (p.slideState === "top") {
+        p.slideState = "sliding";
+        p.slideProgress = 0.05;
+        document.getElementById("parkIndoorMsg").innerHTML =
+          `<span class="en-name">${state.chars[state.parkActor].name}</span> وصلت للقمة وبدأت تتزحلق الآن!`;
+        renderIndoorParkScene();
+        return;
+      } else {
+        applySlideStepToPlayer(p, 0.34);
+      }
+
+      if (state.parkLinkHands) {
+        partner.onSwing = false;
+        partner.slideState = p.slideState;
+        partner.slideProgress = p.slideProgress;
+      }
+
+      const statusText = p.slideState === "top"
+        ? `وصلت <span class="en-name">${state.chars[state.parkActor].name}</span> إلى قمة الزحليقة! اضغطي «تزحلق الآن» للنزول.`
+        : `<span class="en-name">${state.chars[state.parkActor].name}</span> تصعد درج الزحليقة (${Math.round(p.slideProgress * 100)}%)...`;
+      document.getElementById("parkIndoorMsg").innerHTML = statusText;
+      renderIndoorParkScene();
+    }
+
+    function startSlideDown() {
+      const p = state.parkPlayers[state.parkActor];
+      const partner = state.parkPlayers[state.parkActor === "sky" ? "rocky" : "sky"];
+      p.onSwing = false;
+      p.slideState = "sliding";
+      p.slideProgress = 0.04;
+
+      if (state.parkLinkHands) {
+        partner.onSwing = false;
+        partner.slideState = "sliding";
+        partner.slideProgress = 0.02;
+      }
+
+      document.getElementById("parkIndoorMsg").innerHTML =
+        `<span class="en-name">${state.chars[state.parkActor].name}</span> تتزحلق بسلاسة من أعلى الزحليقة إلى الأسفل!`;
+      renderIndoorParkScene();
+    }
+
+    function nudgeParkActor(dx, dy) {
+      const p = state.parkPlayers[state.parkActor];
+      const partner = state.parkPlayers[state.parkActor === "sky" ? "rocky" : "sky"];
+
+      if (p.onSwing) {
+        p.swingAngle = Math.max(-0.58, Math.min(0.58, p.swingAngle + (dx >= 0 ? 0.14 : -0.14)));
+        if (state.parkLinkHands) {
+          partner.onSwing = true;
+          partner.swingAngle = p.swingAngle;
+        }
+        renderIndoorParkScene();
+        return;
+      }
+
+      if (dy < 0) {
+        if (p.slideState === "none" && p.x >= 85 && p.x <= 215) {
+          climbSlideStep();
+          return;
+        }
+        if (p.slideState === "climbing") {
+          climbSlideStep();
+          return;
+        }
+      }
+
+      if (dx > 0 && p.slideState === "top") {
+        startSlideDown();
+        return;
+      }
+
+      p.slideState = "none";
+      p.slideProgress = 0;
+      p.x = Math.max(85, Math.min(690, p.x + dx));
+      p.y = Math.max(225, Math.min(282, p.y + dy));
+
+      if (state.parkLinkHands) {
+        partner.slideState = "none";
+        partner.slideProgress = 0;
+        partner.x = Math.max(85, Math.min(690, partner.x + dx));
+        partner.y = Math.max(225, Math.min(282, partner.y + dy));
+      }
+
+      renderIndoorParkScene();
+    }
+
+    function toggleSwingSeatAction() {
+      const p = state.parkPlayers[state.parkActor];
+      const partner = state.parkPlayers[state.parkActor === "sky" ? "rocky" : "sky"];
+      p.slideState = "none";
+      p.slideProgress = 0;
+      p.onSwing = !p.onSwing;
+      if (p.onSwing) {
+        p.swingAngle = 0.28;
+        document.getElementById("parkIndoorMsg").innerHTML =
+          `<span class="en-name">${state.chars[state.parkActor].name}</span> تجلس على المرجوحة وتتأرجح!`;
+      } else {
+        p.x = state.parkActor === "sky" ? 455 : 585;
+        p.y = 264;
+        document.getElementById("parkIndoorMsg").innerHTML =
+          `<span class="en-name">${state.chars[state.parkActor].name}</span> نزلت من المرجوحة.`;
+      }
+
+      if (state.parkLinkHands) {
+        partner.slideState = "none";
+        partner.slideProgress = 0;
+        partner.onSwing = p.onSwing;
+        partner.swingAngle = p.swingAngle;
+      }
+      renderIndoorParkScene();
+    }
+
+    function kickParkBallAction() {
+      const actorKey = state.parkActor;
+      const otherKey = actorKey === "sky" ? "rocky" : "sky";
+      const kicker = state.parkPlayers[actorKey];
+      const target = state.parkPlayers[otherKey];
+
+      kicker.onSwing = false;
+      kicker.slideState = "none";
+      state.parkBall.x = kicker.x + (target.x >= kicker.x ? 26 : -26);
+      state.parkBall.y = 276;
+
+      const dx = target.x - state.parkBall.x;
+      state.parkBall.vx = Math.max(-9.5, Math.min(9.5, dx * 0.068));
+      state.parkBall.vy = -7.8;
+
+      document.getElementById("parkIndoorMsg").innerHTML =
+        `<span class="en-name">${state.chars[actorKey].name}</span> شاتت الكرة نحو <span class="en-name">${target.name}</span> ⚽!`;
+      renderIndoorParkScene();
+    }
+
+    const BASKET_HOOP = {
+      postX: 695,
+      rimX: 658,
+      rimY: 132,
+      rimWidth: 38
+    };
+
+    function pickOrAimBasketball() {
+      const actor = state.parkActor;
+      const p = state.parkPlayers[actor];
+      const bb = state.basketball;
+      p.onSwing = false;
+      p.slideState = "none";
+
+      if (bb.heldBy !== actor) {
+        bb.heldBy = actor;
+        bb.inFlight = false;
+        bb.vx = 0;
+        bb.vy = 0;
+        bb.aiming = true;
+        // ضبط زاوية وقوة التصويب تلقائياً باتجاه السلة مع إمكانية تعديلها بالأسهم
+        const dx = BASKET_HOOP.rimX + BASKET_HOOP.rimWidth * 0.5 - (p.x + 12);
+        const dy = BASKET_HOOP.rimY - (p.y - 24);
+        bb.aimAngle = Math.max(-1.35, Math.min(-0.25, Math.atan2(dy - 48, Math.max(40, dx))));
+        bb.aimPower = 12.8;
+        document.getElementById("parkIndoorMsg").innerHTML =
+          `<span class="en-name">${state.chars[actor].name}</span> شالت كرة السلة وتحدّد الاتجاه نحو السلة (استخدمي ↑ ↓ ← → لتعديل التحديد ثم اضغطي «ارمِ الكرة بالسلة»)!`;
+      } else {
+        bb.aiming = !bb.aiming;
+        document.getElementById("parkIndoorMsg").textContent = bb.aiming
+          ? "وضع التحديد مفعّل: حرّكي الأسهم لتحديد زاوية وقوة الرمية نحو السلة."
+          : "تم إيقاف وضع التحديد مؤقتاً.";
+      }
+      renderIndoorParkScene();
+    }
+
+    function shootBasketballToHoop() {
+      const actor = state.parkActor;
+      const p = state.parkPlayers[actor];
+      const bb = state.basketball;
+      const startX = bb.heldBy ? p.x + 14 : bb.x;
+      const startY = bb.heldBy ? p.y - 24 : bb.y;
+
+      const targetCenterX = BASKET_HOOP.rimX + BASKET_HOOP.rimWidth * 0.5;
+      const targetY = BASKET_HOOP.rimY;
+      const dx = targetCenterX - startX;
+      const dy = targetY - startY;
+
+      // حساب سرعة قوسية دقيقة تمر من فوق الحلقة وتدخل السلة عند استخدام الزاوية المحددة
+      const angle = bb.aiming ? bb.aimAngle : -0.82;
+      const cosA = Math.max(0.28, Math.cos(angle));
+      const sinA = Math.sin(angle);
+      const gravity = 0.36;
+      const flightTime = Math.max(18, Math.min(42, Math.abs(dx) / (cosA * 10.5)));
+      const vx = dx / flightTime;
+      const vy = (dy - 0.5 * gravity * flightTime * flightTime) / flightTime;
+
+      bb.x = startX;
+      bb.y = startY;
+      bb.vx = vx;
+      bb.vy = vy + sinA * 0.6;
+      bb.heldBy = null;
+      bb.aiming = false;
+      bb.inFlight = true;
+
+      document.getElementById("parkIndoorMsg").innerHTML =
+        `<span class="en-name">${state.chars[actor].name}</span> رمت كرة السلة باتجاه السلة 🏀!`;
+      renderIndoorParkScene();
+    }
+
+    function updateBasketballPhysics() {
+      const bb = state.basketball;
+      if (!bb) return;
+
+      const actor = state.parkActor;
+      const p = state.parkPlayers[actor];
+
+      if (bb.heldBy) {
+        const holder = state.parkPlayers[bb.heldBy];
+        bb.x = holder.x + 14;
+        bb.y = holder.y - 24;
+        return;
+      }
+
+      if (!bb.inFlight) return;
+
+      const prevY = bb.y;
+      bb.x += bb.vx;
+      bb.y += bb.vy;
+      bb.vy += 0.36;
+
+      // التحقق من دخول الكرة عبر حلقة السلة من الأعلى للأسفل
+      const inRimX = bb.x >= BASKET_HOOP.rimX - 4 && bb.x <= BASKET_HOOP.rimX + BASKET_HOOP.rimWidth + 4;
+      const crossedRim = prevY <= BASKET_HOOP.rimY + 6 && bb.y >= BASKET_HOOP.rimY - 2;
+      if (inRimX && crossedRim && bb.vy > 0) {
+        bb.score += 1;
+        bb.vx *= 0.25;
+        bb.vy = 2.2;
+        document.getElementById("parkIndoorMsg").innerHTML =
+          `سلة رائعة! 🏀✨ تم تسجيل نقطة — المجموع: ${bb.score}`;
+      }
+
+      // ارتداد عن الأرضية داخل الحديقة
+      const floorY = 282;
+      if (bb.y >= floorY) {
+        bb.y = floorY;
+        if (Math.abs(bb.vy) > 2.2) {
+          bb.vy = -bb.vy * 0.58;
+          bb.vx *= 0.82;
+        } else {
+          bb.vy = 0;
+          bb.vx = 0;
+          bb.inFlight = false;
+        }
+      }
+
+      // حدود الحديقة أفقياً
+      if (bb.x < 70) {
+        bb.x = 70;
+        bb.vx = Math.abs(bb.vx) * 0.7;
+      } else if (bb.x > 710) {
+        bb.x = 710;
+        bb.vx = -Math.abs(bb.vx) * 0.7;
+      }
+    }
+
+    function renderIndoorParkScene() {
+      const c = document.getElementById("parkIndoorCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ensureCharactersValid();
+
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = "#163b36";
+      ctx.fillRect(0, 0, c.width, 240);
+      ctx.fillStyle = "#246648";
+      ctx.fillRect(0, 240, c.width, 110);
+
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(118, 106, 36, 8);
+
+      ctx.strokeStyle = "#f6c86e";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(122, 110);
+      ctx.lineTo(122, 268);
+      ctx.stroke();
+
+      for (let sy = 132; sy <= 246; sy += 24) {
+        ctx.fillStyle = "#fff3c4";
+        ctx.fillRect(114, sy, 18, 5);
+      }
+
+      ctx.strokeStyle = "#ff8fab";
+      ctx.lineWidth = 8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(150, 110);
+      ctx.quadraticCurveTo(220, 185, 295, 268);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fff0f5";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(150, 106);
+      ctx.quadraticCurveTo(220, 181, 295, 264);
+      ctx.stroke();
+
+      [455, 585].forEach((pivotX, idx) => {
+        const who = idx === 0 ? "sky" : "rocky";
+        const p = state.parkPlayers[who];
+        const ang = p.onSwing ? p.swingAngle : 0;
+
+        ctx.strokeStyle = "#ff8fab";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(pivotX - 42, 78);
+        ctx.lineTo(pivotX - 54, 265);
+        ctx.moveTo(pivotX + 42, 78);
+        ctx.lineTo(pivotX + 54, 265);
+        ctx.moveTo(pivotX - 48, 78);
+        ctx.lineTo(pivotX + 48, 78);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(pivotX, 78);
+        ctx.rotate(ang);
+        ctx.strokeStyle = "#fff8dc";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, 120);
+        ctx.stroke();
+        ctx.fillStyle = "#ffd166";
+        ctx.fillRect(-20, 120, 40, 8);
+        ctx.restore();
+      });
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#111827";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(state.parkBall.x, state.parkBall.y, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.arc(state.parkBall.x, state.parkBall.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // رسم عمود ولوحة وحلقة وشبكة كرة السلة
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(BASKET_HOOP.postX, 272);
+      ctx.lineTo(BASKET_HOOP.postX, 92);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(BASKET_HOOP.postX - 10, 82, 16, 68, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#ff5400";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(BASKET_HOOP.rimX, BASKET_HOOP.rimY);
+      ctx.lineTo(BASKET_HOOP.rimX + BASKET_HOOP.rimWidth, BASKET_HOOP.rimY);
+      ctx.stroke();
+
+      // شبكة السلة
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i <= 4; i++) {
+        const nx = BASKET_HOOP.rimX + (BASKET_HOOP.rimWidth / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(nx, BASKET_HOOP.rimY);
+        ctx.lineTo(BASKET_HOOP.rimX + 6 + (i / 4) * (BASKET_HOOP.rimWidth - 12), BASKET_HOOP.rimY + 28);
+        ctx.stroke();
+      }
+
+      // رسم خط التحديد المنقط عند التحديد للرمي نحو السلة
+      const bb = state.basketball;
+      if (bb && bb.heldBy && bb.aiming) {
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(bb.x, bb.y);
+        ctx.quadraticCurveTo(
+          (bb.x + BASKET_HOOP.rimX + 18) * 0.5,
+          BASKET_HOOP.rimY - 58,
+          BASKET_HOOP.rimX + BASKET_HOOP.rimWidth * 0.5,
+          BASKET_HOOP.rimY
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // رسم كرة السلة البرتقالية
+      if (bb) {
+        ctx.fillStyle = "#f97316";
+        ctx.strokeStyle = "#2b1608";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(bb.x, bb.y, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "#2b1608";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(bb.x - 11, bb.y);
+        ctx.lineTo(bb.x + 11, bb.y);
+        ctx.moveTo(bb.x, bb.y - 11);
+        ctx.lineTo(bb.x, bb.y + 11);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffd166";
+        ctx.font = "bold 13px Cairo, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`نقاط السلة: ${bb.score}`, c.width - 18, 28);
+      }
+
+      ["sky", "rocky"].forEach((who, idx) => {
+        const pivotX = idx === 0 ? 455 : 585;
+        const p = state.parkPlayers[who];
+        if (p.onSwing) {
+          ctx.save();
+          ctx.translate(pivotX, 78);
+          ctx.rotate(p.swingAngle);
+          drawDoll(ctx, who, 0, 82, 0.78, { sitting: true });
+          ctx.restore();
+        } else if (p.slideState === "climbing") {
+          const climbY = 258 - p.slideProgress * 156;
+          drawDoll(ctx, who, 126, climbY, 0.78);
+        } else if (p.slideState === "top") {
+          drawDoll(ctx, who, 146, 102, 0.78, { sitting: true });
+        } else if (p.slideState === "sliding") {
+          const t = Math.min(1, p.slideProgress);
+          const inv = 1 - t;
+          const sx = inv * inv * 146 + 2 * inv * t * 220 + t * t * 295;
+          const sy = inv * inv * 102 + 2 * inv * t * 178 + t * t * 256;
+          drawDoll(ctx, who, sx, sy, 0.78, { sitting: true });
+        } else {
+          drawDoll(ctx, who, p.x, p.y, 0.78);
+        }
+      });
+    }
+
+    /* ================= الشارع وملء الشاشة ================= */
+    async function toggleWalkFullscreen() {
+      const frame = document.getElementById("walkStageFrame");
+      const btn = document.getElementById("fsToggleBtn");
+      state.isFullscreen = !state.isFullscreen;
+
+      frame.classList.toggle("is-fullscreen", state.isFullscreen);
+      document.body.style.overflow = state.isFullscreen ? "hidden" : "";
+
+      if (state.isFullscreen) {
+        btn.textContent = "✕ تصغير الشاشة";
+        btn.classList.add("rose-btn");
+        try {
+          if (frame.requestFullscreen) await frame.requestFullscreen();
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape");
+          }
+        } catch (e) {}
+      } else {
+        btn.textContent = "⛶ ملء الشاشة (وضع أفقي)";
+        btn.classList.remove("rose-btn");
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        } catch (e) {}
+      }
+
+      syncStreetCamera();
+      renderWalkScene();
+    }
+
+    document.querySelectorAll("#zoneTabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#zoneTabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const zId = btn.dataset.zone;
+        state.zone = zId;
+
+        if (zId === "beach") {
+          const leader = state.chars[state.driver];
+          const partner = state.chars[state.driver === "sky" ? "rocky" : "sky"];
+          leader.walkX = 3050;
+          partner.walkX = 3130;
+          syncStreetCamera();
+          updateProximityButtons();
+          renderWalkScene();
+          navigateTo("stars");
+          return;
+        }
+
+        const lm = LANDMARKS.find(item => item.id === zId);
+        if (lm) {
+          const leader = state.chars[state.driver];
+          const partner = state.chars[state.driver === "sky" ? "rocky" : "sky"];
+          leader.walkX = lm.startX + 180;
+          partner.walkX = lm.startX + 260;
+          syncStreetCamera();
+          updateProximityButtons();
+
+          if (zId === "restaurant") openPlaceModal("restaurant");
+          else if (zId === "market") openPlaceModal("market");
+          else if (zId === "park") openPlaceModal("park");
+          else if (zId === "house") openPlaceModal("house");
+          else if (zId === "cats") {
+            document.getElementById("walkMsg").textContent =
+              "ركن القطط 🐱 — اضغطي «دجاج للقطط» أو «لحم للقطط» لتجتمع القطط السوداء والبيضاء والبنية وتأكل!";
+          }
+        }
+        renderWalkScene();
+      });
+    });
+
+    function setActiveDriver(who) {
+      state.driver = who;
+      persistSavedPreferences();
+      updateProximityButtons();
+    }
+
+    function toggleCoopPlay() {
+      state.coopPlay = true;
+      persistSavedPreferences();
+      syncCoopPlayUi();
+      updateProximityButtons();
+    }
+
+    function syncCoopPlayUi() {
+      const panel = document.getElementById("coopControlsPanel");
+      if (panel) {
+        panel.classList.remove("hidden");
+      }
+    }
+
+    function moveSingleCharacterOnStreet(who, dx, dy) {
+      ensureCharactersValid();
+      const ch = state.chars[who];
+      if (!ch) return;
+      ch.walkX = Math.max(70, Math.min(WORLD_LEN - 70, ch.walkX + dx));
+      ch.walkY = Math.max(305, Math.min(392, ch.walkY + dy));
+      syncStreetCamera();
+      renderWalkScene();
+    }
+
+    function jumpSingleCharacter(who) {
+      ensureCharactersValid();
+      const ch = state.chars[who];
+      if (ch && ch.jumpY === 0) ch.velY = -14.5;
+    }
+
+    function toggleHoldHands() {
+      ensureCharactersValid();
+      state.holdingHands = true;
+      state.coopPlay = false;
+      syncCoopPlayUi();
+      const leader = state.chars[state.driver] || state.chars.sky;
+      const partner = state.chars[state.driver === "sky" ? "rocky" : "sky"];
+      partner.walkX = Math.max(70, Math.min(WORLD_LEN - 70, leader.walkX + 58));
+      partner.walkY = leader.walkY;
+      partner.jumpY = leader.jumpY;
+      syncHandButtonsUi();
+      persistSavedPreferences();
+      const msg = document.getElementById("walkMsg");
+      if (msg) {
+        msg.innerHTML = `تم مسك اليد! الآن شخص واحد يتحكم بـ <span class="en-name">Sky</span> و <span class="en-name">Rocky</span> معاً عبر الأسهم أو الكيبورد.`;
+      }
+      renderWalkScene();
+    }
+
+    function releaseHands() {
+      ensureCharactersValid();
+      state.holdingHands = false;
+      state.coopPlay = true;
+      syncCoopPlayUi();
+      const leader = state.chars[state.driver] || state.chars.sky;
+      const partner = state.chars[state.driver === "sky" ? "rocky" : "sky"];
+      partner.walkX = Math.max(70, Math.min(WORLD_LEN - 70, leader.walkX + 85));
+      syncHandButtonsUi();
+      persistSavedPreferences();
+      const msg = document.getElementById("walkMsg");
+      if (msg) {
+        msg.innerHTML = `تم فلت اليد! الآن يمكن تحريك كل شخصية بشكل مستقل.`;
+      }
+      renderWalkScene();
+    }
+
+    function handleUpAction() {
+      if (document.getElementById("modal-park").classList.contains("open")) {
+        const p = state.parkPlayers[state.parkActor];
+        if (p.onSwing) {
+          p.swingAngle = Math.max(-0.55, p.swingAngle - 0.12);
+        } else if (p.slideState === "climbing") {
+          p.slideProgress = Math.min(1, p.slideProgress + 0.09);
+          if (p.slideProgress >= 1) p.slideState = "top";
+        } else if (state.basketball && state.basketball.heldBy === state.parkActor && state.basketball.aiming) {
+          state.basketball.aimAngle = Math.max(-1.4, state.basketball.aimAngle - 0.08);
+          state.basketball.aimPower = Math.min(18, state.basketball.aimPower + 0.4);
+        } else {
+          p.y = Math.max(210, p.y - 12);
+        }
+        renderIndoorParkScene();
+        return;
+      }
+
+      const leader = state.chars[state.driver];
+      const partner = state.chars[state.driver === "sky" ? "rocky" : "sky"];
+      if (leader.jumpY === 0) leader.velY = -14.5;
+      if (state.holdingHands && partner.jumpY === 0) partner.velY = -14.5;
+    }
+
+    function kickBallToPartner() {
+      const kicker = state.chars[state.driver];
+      const target = state.chars[state.driver === "sky" ? "rocky" : "sky"];
+      state.parkBall.x = kicker.walkX + (target.walkX >= kicker.walkX ? 28 : -28);
+      state.parkBall.y = 382;
+      const dx = target.walkX - state.parkBall.x;
+      state.parkBall.vx = Math.max(-10, Math.min(10, dx * 0.05));
+      state.parkBall.vy = -7;
+      document.getElementById("walkMsg").innerHTML =
+        `<span class="en-name">${kicker.name}</span> شاتت الكرة نحو <span class="en-name">${target.name}</span> ⚽!`;
+      renderWalkScene();
+    }
+
+    function syncStreetCamera() {
+      const c = document.getElementById("walkCanvas");
+      if (!c) return;
+      const leader = state.chars[state.driver];
+      state.camX = Math.max(0, Math.min(WORLD_LEN - c.width, leader.walkX - c.width / 2));
+
+      const currentLm = LANDMARKS.find(
+        lm => leader.walkX >= lm.startX - 80 && leader.walkX <= lm.startX + lm.width + 80
+      );
+      if (currentLm && currentLm.id !== state.zone) {
+        state.zone = currentLm.id;
+        document.querySelectorAll("#zoneTabs button").forEach(b => {
+          b.classList.toggle("active", b.dataset.zone === currentLm.id);
+        });
+      }
+      updateProximityButtons();
+    }
+
+    function moveOnStreet(dx, dy) {
+      if (document.getElementById("modal-park").classList.contains("open")) {
+        const p = state.parkPlayers[state.parkActor];
+        if (p.onSwing) {
+          p.swingAngle = Math.max(-0.55, p.swingAngle + (dx > 0 ? 0.11 : -0.11));
+        } else if (state.basketball && state.basketball.heldBy === state.parkActor && state.basketball.aiming) {
+          state.basketball.aimAngle = Math.max(-1.4, Math.min(-0.2, state.basketball.aimAngle + (dx > 0 ? 0.06 : -0.06)));
+          state.basketball.aimPower = Math.max(8, Math.min(18, state.basketball.aimPower + (dy > 0 ? -0.4 : 0.4)));
+        } else if (p.slideState === "top" && dx > 0) {
+          p.slideState = "sliding";
+          p.slideProgress = 0;
+        } else {
+          p.slideState = "none";
+          p.x = Math.max(90, Math.min(690, p.x + dx * 1.4));
+          p.y = Math.max(220, Math.min(280, p.y + dy * 1.4));
+        }
+        renderIndoorParkScene();
+        return;
+      }
+
+      ensureCharactersValid();
+      const leader = state.chars[state.driver] || state.chars.sky;
+      const partner = state.chars[state.driver === "sky" ? "rocky" : "sky"];
+
+      const oldX = leader.walkX;
+      const oldY = leader.walkY;
+
+      leader.walkX = Math.max(70, Math.min(WORLD_LEN - 70, leader.walkX + dx));
+      leader.walkY = Math.max(305, Math.min(392, leader.walkY + dy));
+
+      if (state.holdingHands) {
+        const movedX = leader.walkX - oldX;
+        const movedY = leader.walkY - oldY;
+        partner.walkX = Math.max(70, Math.min(WORLD_LEN - 70, partner.walkX + movedX));
+        partner.walkY = Math.max(305, Math.min(392, partner.walkY + movedY));
+      }
+
+      syncStreetCamera();
+      renderWalkScene();
+    }
+
+    const activeDirs = { left: false, right: false, down: false };
+    const coopDirs = {
+      skyLeft: false, skyRight: false, skyDown: false,
+      rockyLeft: false, rockyRight: false, rockyDown: false
+    };
+
+    function bindDirectionBtn(id, dir) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const down = (e) => { e.preventDefault(); activeDirs[dir] = true; el.classList.add("pressed"); };
+      const up = () => { activeDirs[dir] = false; el.classList.remove("pressed"); };
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointerleave", up);
+      el.addEventListener("pointercancel", up);
+    }
+
+    function bindCoopBtn(id, dirKey, who, dx, dy, isJump = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (isJump) {
+        el.addEventListener("click", () => jumpSingleCharacter(who));
+        return;
+      }
+      const down = (e) => { e.preventDefault(); coopDirs[dirKey] = true; el.classList.add("pressed"); };
+      const up = () => { coopDirs[dirKey] = false; el.classList.remove("pressed"); };
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointerleave", up);
+      el.addEventListener("pointercancel", up);
+    }
+
+    bindDirectionBtn("btnRight", "right");
+    bindDirectionBtn("btnLeft", "left");
+    bindDirectionBtn("btnDown", "down");
+    const btnUpEl = document.getElementById("btnUp");
+    if (btnUpEl) btnUpEl.addEventListener("click", handleUpAction);
+
+    bindCoopBtn("skyPadRight", "skyRight", "sky", 7, 0);
+    bindCoopBtn("skyPadLeft", "skyLeft", "sky", -7, 0);
+    bindCoopBtn("skyPadDown", "skyDown", "sky", 0, 4.5);
+    bindCoopBtn("skyPadUp", null, "sky", 0, 0, true);
+
+    bindCoopBtn("rockyPadRight", "rockyRight", "rocky", 7, 0);
+    bindCoopBtn("rockyPadLeft", "rockyLeft", "rocky", -7, 0);
+    bindCoopBtn("rockyPadDown", "rockyDown", "rocky", 0, 4.5);
+    bindCoopBtn("rockyPadUp", null, "rocky", 0, 0, true);
+
+    document.getElementById("walkCanvas").addEventListener("click", (e) => {
+      const c = e.target;
+      const rect = c.getBoundingClientRect();
+      const vx = ((e.clientX - rect.left) / rect.width) * c.width;
+      const vy = ((e.clientY - rect.top) / rect.height) * c.height;
+      const worldX = vx + state.camX;
+
+      const marketLm = LANDMARKS.find(l => l.id === "market");
+      if (isNearLandmark("market", 105) && worldX >= marketLm.startX - 40 && worldX <= marketLm.startX + marketLm.width + 40 && vy < 305) {
+        openPlaceModal("market");
+        return;
+      }
+
+      const parkLm = LANDMARKS.find(l => l.id === "park");
+      if (isNearLandmark("park", 105) && worldX >= parkLm.startX - 40 && worldX <= parkLm.startX + parkLm.width + 40 && vy < 305) {
+        openPlaceModal("park");
+        return;
+      }
+
+      const restaurantLm = LANDMARKS.find(l => l.id === "restaurant");
+      if (isNearLandmark("restaurant", 105) && worldX >= restaurantLm.startX - 40 && worldX <= restaurantLm.startX + restaurantLm.width + 40 && vy < 305) {
+        openPlaceModal("restaurant");
+        return;
+      }
+
+      const houseLm = LANDMARKS.find(l => l.id === "house");
+      if (isNearLandmark("house", 105) && worldX >= houseLm.startX - 40 && worldX <= houseLm.startX + houseLm.width + 40 && vy < 305) {
+        openPlaceModal("house");
+        return;
+      }
+
+      const beachLm = LANDMARKS.find(l => l.id === "beach");
+      if (isNearLandmark("beach", 110) && worldX >= beachLm.startX - 40 && worldX <= beachLm.startX + beachLm.width + 40 && vy < 305) {
+        navigateTo("stars");
+        return;
+      }
+
+      const targetX = Math.max(70, Math.min(WORLD_LEN - 70, worldX));
+      const targetY = Math.max(305, Math.min(392, vy));
+
+      const leader = state.chars[state.driver];
+      const partner = state.chars[state.driver === "sky" ? "rocky" : "sky"];
+      const dx = targetX - leader.walkX;
+      const dy = targetY - leader.walkY;
+
+      leader.walkX = targetX;
+      leader.walkY = targetY;
+      if (state.holdingHands) {
+        partner.walkX = Math.max(70, Math.min(WORLD_LEN - 70, partner.walkX + dx));
+        partner.walkY = Math.max(305, Math.min(392, partner.walkY + dy));
+      }
+      syncStreetCamera();
+      renderWalkScene();
+    });
+
+    function renderWalkScene() {
+      const c = document.getElementById("walkCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ensureCharactersValid();
+
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 280);
+      if (state.walkWeather === "sun") {
+        grad.addColorStop(0, "#2b7de9");
+        grad.addColorStop(1, "#89d4ff");
+      } else if (state.walkWeather === "rain") {
+        grad.addColorStop(0, "#172033");
+        grad.addColorStop(1, "#31425e");
+      } else {
+        grad.addColorStop(0, "#050919");
+        grad.addColorStop(1, "#132245");
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, 280);
+
+      if (state.walkWeather === "sun") {
+        ctx.fillStyle = "rgba(255, 224, 102, 0.28)";
+        ctx.beginPath();
+        ctx.arc(820, 68, 48, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(820, 68, 30, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (state.walkWeather === "moon_stars") {
+        ctx.fillStyle = "#fff4c8";
+        ctx.beginPath();
+        ctx.arc(830, 62, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#0b1430";
+        ctx.beginPath();
+        ctx.arc(839, 57, 19, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let i = 0; i < 65; i++) {
+          ctx.fillStyle = i % 3 === 0 ? "#ffd166" : "#fff8dc";
+          ctx.beginPath();
+          ctx.arc((i * 149) % c.width, 14 + ((i * 61) % 155), i % 4 === 0 ? 2.6 : 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.save();
+      ctx.translate(-state.camX, 0);
+
+      ctx.fillStyle = "#22273b";
+      ctx.fillRect(0, 280, WORLD_LEN, 200);
+      ctx.fillStyle = "#39405e";
+      ctx.fillRect(0, 280, WORLD_LEN, 20);
+
+      ctx.fillStyle = "rgba(246, 200, 110, 0.5)";
+      for (let rx = 40; rx < WORLD_LEN; rx += 140) {
+        ctx.fillRect(rx, 434, 75, 5);
+      }
+
+      for (let tx = 40; tx < WORLD_LEN; tx += 190) {
+        ctx.fillStyle = "#5c3818";
+        ctx.fillRect(tx - 5, 245, 10, 35);
+        ctx.fillStyle = "#2b9348";
+        ctx.beginPath();
+        ctx.arc(tx, 232, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = tx % 380 === 40 ? "#ff7597" : "#ffd166";
+        ctx.beginPath();
+        ctx.arc(tx + 34, 276, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      LANDMARKS.forEach(lm => {
+        if (lm.id === "beach") {
+          ctx.fillStyle = "#0e4d7a";
+          ctx.fillRect(lm.startX, 165, lm.width, 115);
+          ctx.fillStyle = "#e9c46a";
+          ctx.fillRect(lm.startX, 260, lm.width, 20);
+        } else if (lm.id === "park") {
+          ctx.fillStyle = "#194d38";
+          ctx.fillRect(lm.startX, 175, lm.width, 105);
+
+          ctx.strokeStyle = "#ffd166";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(815, 195);
+          ctx.lineTo(815, 280);
+          ctx.moveTo(815, 195);
+          ctx.lineTo(920, 280);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#ff8fab";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(1060, 165);
+          ctx.lineTo(1045, 280);
+          ctx.moveTo(1180, 165);
+          ctx.lineTo(1195, 280);
+          ctx.moveTo(1050, 165);
+          ctx.lineTo(1190, 165);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = lm.color;
+          ctx.fillRect(lm.startX, 125, lm.width, 155);
+          ctx.fillStyle = lm.roof;
+          ctx.fillRect(lm.startX - 8, 117, lm.width + 16, 18);
+
+          ctx.fillStyle = "rgba(255, 232, 179, 0.78)";
+          for (let wx = lm.startX + 45; wx < lm.startX + lm.width - 60; wx += 110) {
+            ctx.fillRect(wx, 170, 58, 46);
+          }
+        }
+
+        ctx.fillStyle = "rgba(10, 15, 32, 0.88)";
+        ctx.beginPath();
+        ctx.roundRect(lm.startX + lm.width / 2 - 105, 76, 210, 34, 10);
+        ctx.fill();
+
+        ctx.fillStyle = "#fff8dc";
+        ctx.font = "bold 15px Cairo, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${lm.name}  ${lm.icon}`, lm.startX + lm.width / 2, 98);
+
+        if (isNearLandmark(lm.id, 105)) {
+          ctx.fillStyle = "#ff7597";
+          ctx.beginPath();
+          ctx.roundRect(lm.startX + lm.width / 2 - 92, 114, 184, 24, 8);
+          ctx.fill();
+          ctx.fillStyle = "#160910";
+          ctx.font = "bold 12px Cairo, sans-serif";
+          ctx.fillText(`اضغط هنا للانتقال إلى ${lm.name}`, lm.startX + lm.width / 2, 130);
+        }
+      });
+
+      state.streetCars.forEach(car => {
+        ctx.save();
+        ctx.translate(car.x, car.y);
+        ctx.fillStyle = car.color;
+        ctx.beginPath();
+        ctx.roundRect(-34, -12, 68, 22, 7);
+        ctx.fill();
+        ctx.fillStyle = "#bde0fe";
+        ctx.fillRect(-16, -9, 32, 8);
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(-20, 11, 6, 0, Math.PI * 2);
+        ctx.arc(20, 11, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      state.catFoods.forEach(cf => {
+        ctx.font = "24px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(cf.type === "chicken" ? "🍗" : "🥩", cf.x, cf.y);
+      });
+
+      state.streetCats.forEach(cat => {
+        const bob = cat.eatTimer > 0 ? Math.abs(Math.sin(state.animTick * 0.25)) * 4 : 0;
+        ctx.save();
+        ctx.translate(cat.x, cat.y - bob);
+
+        ctx.fillStyle = cat.color;
+        ctx.strokeStyle = "#11131a";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 16, 10, 0, 0, Math.PI * 2);
+        ctx.arc(14, -6, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = cat.earColor;
+        ctx.beginPath();
+        ctx.moveTo(9, -12);
+        ctx.lineTo(12, -20);
+        ctx.lineTo(15, -13);
+        ctx.moveTo(16, -13);
+        ctx.lineTo(20, -20);
+        ctx.lineTo(22, -12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      });
+
+      const sy = state.chars.sky.walkY + state.chars.sky.jumpY;
+      const ry = state.chars.rocky.walkY + state.chars.rocky.jumpY;
+      const sx = state.chars.sky.walkX;
+      const rx = state.chars.rocky.walkX;
+
+      if (state.holdingHands) {
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(sx + 24, sy + 14);
+        ctx.lineTo(rx - 24, ry + 14);
+        ctx.stroke();
+      }
+
+      drawDoll(ctx, "sky", sx, sy, 1.05);
+      drawDoll(ctx, "rocky", rx, ry, 1.05);
+
+      ctx.restore();
+
+      if (state.walkWeather === "rain" && Array.isArray(state.rainDrops)) {
+        ctx.strokeStyle = "rgba(173, 216, 255, 0.65)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        state.rainDrops.forEach(d => {
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - 2, d.y + 13);
+        });
+        ctx.stroke();
+      }
+    }
+
+    function loopAnimations() {
+      ensureCharactersValid();
+      state.animTick += 1;
+
+      if (salonActionEffect.timer > 0 && salonActionEffect.timer < 900000) {
+        salonActionEffect.timer -= 1;
+        if (salonActionEffect.timer === 0) {
+          salonActionEffect.type = null;
+          syncSalonActionButtonsUi();
+        }
+        if (state.page === "salon") {
+          renderSalonScene();
+        }
+      }
+
+      if (document.getElementById("modal-park").classList.contains("open")) {
+        ["sky", "rocky"].forEach(who => {
+          const p = state.parkPlayers[who];
+          if (p.onSwing) {
+            p.swingAngle = Math.sin(state.animTick * 0.09 + (who === "rocky" ? 0.6 : 0)) * 0.36;
+          } else if (p.slideState === "sliding") {
+            p.slideProgress += 0.032;
+            if (p.slideProgress >= 1) {
+              p.slideProgress = 0;
+              p.slideState = "none";
+              p.x = who === "sky" ? 305 : 350;
+              p.y = 266;
+            }
+          }
+        });
+        updateBasketballPhysics();
+        renderIndoorParkScene();
+      }
+
+      if (state.diningChewPhase > 0 || state.handFeedPhase > 0) {
+        if (state.diningChewPhase > 0) state.diningChewPhase -= 1;
+        if (state.handFeedPhase > 0) state.handFeedPhase -= 1;
+        if (document.getElementById("modal-restaurant").classList.contains("open")) {
+          renderRestaurantScene();
+        }
+      }
+
+      if (document.getElementById("modal-house").classList.contains("open")) {
+        const dx = state.houseCat.targetX - state.houseCat.x;
+        const dy = state.houseCat.targetY - state.houseCat.y;
+        if (Math.hypot(dx, dy) > 3) {
+          state.houseCat.x += dx * 0.035;
+          state.houseCat.y += dy * 0.035;
+        } else if (state.animTick % 75 === 0) {
+          state.houseCat.targetX = 520 + Math.random() * 140;
+          state.houseCat.targetY = 246 + Math.random() * 24;
+        }
+
+        if (state.houseRoom === "living") {
+          renderLivingScene();
+        } else if (state.houseRoom === "bedroom" && state.sleepMode === "awake") {
+          renderBedroomScene();
+        }
+      }
+
+      if (state.catFoods.length > 0) {
+        const food = state.catFoods[0];
+        state.streetCats.forEach((cat, idx) => {
+          const goalX = food.x - 50 + idx * 25;
+          const goalY = food.y - 4 + (idx % 2) * 8;
+          const dx = goalX - cat.x;
+          const dy = goalY - cat.y;
+          if (Math.hypot(dx, dy) > 3) {
+            cat.x += dx * 0.06;
+            cat.y += dy * 0.06;
+          } else {
+            cat.eatTimer = 15;
+          }
+        });
+        food.remaining -= 0.45;
+        if (food.remaining <= 0) {
+          state.catFoods.shift();
+        }
+      } else {
+        state.streetCats.forEach(cat => {
+          if (cat.eatTimer > 0) cat.eatTimer -= 1;
+        });
+      }
+
+      if (state.page === "walk") {
+        if (state.holdingHands) {
+          if (activeDirs.right || coopDirs.skyRight || coopDirs.rockyRight) moveOnStreet(7, 0);
+          if (activeDirs.left || coopDirs.skyLeft || coopDirs.rockyLeft) moveOnStreet(-7, 0);
+          if (activeDirs.down || coopDirs.skyDown || coopDirs.rockyDown) moveOnStreet(0, 4.5);
+        } else if (state.coopPlay) {
+          if (coopDirs.skyRight) moveSingleCharacterOnStreet("sky", 7, 0);
+          if (coopDirs.skyLeft) moveSingleCharacterOnStreet("sky", -7, 0);
+          if (coopDirs.skyDown) moveSingleCharacterOnStreet("sky", 0, 4.5);
+          if (coopDirs.rockyRight) moveSingleCharacterOnStreet("rocky", 7, 0);
+          if (coopDirs.rockyLeft) moveSingleCharacterOnStreet("rocky", -7, 0);
+          if (coopDirs.rockyDown) moveSingleCharacterOnStreet("rocky", 0, 4.5);
+        } else {
+          if (activeDirs.right) moveOnStreet(7, 0);
+          if (activeDirs.left) moveOnStreet(-7, 0);
+          if (activeDirs.down) moveOnStreet(0, 4.5);
+        }
+
+        ["sky", "rocky"].forEach(k => {
+          const ch = state.chars[k];
+          if (ch.jumpY < 0 || ch.velY !== 0) {
+            ch.jumpY += ch.velY;
+            ch.velY += 1.05;
+            if (ch.jumpY >= 0) {
+              ch.jumpY = 0;
+              ch.velY = 0;
+            }
+          }
+        });
+
+        updateProximityButtons();
+        renderWalkScene();
+      }
+
+      requestAnimationFrame(loopAnimations);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (document.getElementById("modal-park").classList.contains("open")) {
+        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") nudgeParkActor(-18, 0);
+        if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") nudgeParkActor(18, 0);
+        if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") {
+          e.preventDefault();
+          nudgeParkActor(0, -14);
+        }
+        if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") nudgeParkActor(0, 14);
+        return;
+      }
+
+      if (state.page !== "walk") return;
+      if (state.holdingHands) {
+        const key = e.key.toLowerCase();
+        if (e.key === "ArrowLeft" || key === "a") moveOnStreet(-30, 0);
+        if (e.key === "ArrowRight" || key === "d") moveOnStreet(30, 0);
+        if (e.key === "ArrowUp" || key === "w" || e.key === " ") {
+          e.preventDefault();
+          handleUpAction();
+        }
+        if (e.key === "ArrowDown" || key === "s") moveOnStreet(0, 16);
+        return;
+      }
+      if (state.coopPlay) {
+        const key = e.key.toLowerCase();
+        if (key === "a") moveSingleCharacterOnStreet("sky", -26, 0);
+        if (key === "d") moveSingleCharacterOnStreet("sky", 26, 0);
+        if (key === "s") moveSingleCharacterOnStreet("sky", 0, 14);
+        if (key === "w") {
+          e.preventDefault();
+          jumpSingleCharacter("sky");
+        }
+        if (e.key === "ArrowLeft") moveSingleCharacterOnStreet("rocky", -26, 0);
+        if (e.key === "ArrowRight") moveSingleCharacterOnStreet("rocky", 26, 0);
+        if (e.key === "ArrowDown") moveSingleCharacterOnStreet("rocky", 0, 14);
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          jumpSingleCharacter("rocky");
+        }
+        return;
+      }
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") moveOnStreet(-30, 0);
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") moveOnStreet(30, 0);
+      if (e.key === "ArrowUp" || e.key.toLowerCase() === "w" || e.key === " ") {
+        e.preventDefault();
+        handleUpAction();
+      }
+      if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") moveOnStreet(0, 16);
+    });
+
+    /* ================= 6. لعبة صيد النجوم والرسائل ================= */
+    let score = 0;
+    let starSpot = { x: 220, y: 130 };
+
+    function resetCatchGame() {
+      score = 0;
+      moveStarSpot();
+      renderCatchScene();
+    }
+
+    function moveStarSpot() {
+      const c = document.getElementById("catchCanvas");
+      if (!c) return;
+      starSpot.x = 40 + Math.random() * (c.width - 80);
+      starSpot.y = 40 + Math.random() * (c.height - 80);
+    }
+
+    function renderCatchScene() {
+      const c = document.getElementById("catchCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#0e1736";
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = "#ffd166";
+      ctx.beginPath();
+      ctx.arc(starSpot.x, starSpot.y, 17, 0, Math.PI * 2);
+      ctx.fill();
+
+      document.getElementById("catchScoreBox").textContent = `النقاط: ${score}`;
+    }
+
+    document.getElementById("catchCanvas").addEventListener("click", (e) => {
+      const c = e.target;
+      const r = c.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * c.width;
+      const y = ((e.clientY - r.top) / r.height) * c.height;
+      if (Math.hypot(x - starSpot.x, y - starSpot.y) <= 28) {
+        score += 1;
+        moveStarSpot();
+        renderCatchScene();
+      }
+    });
+
+    function saveNewNote() {
+      const author = document.getElementById("noteAuthor").value.trim() || "صديقة";
+      const body = document.getElementById("noteBody").value.trim();
+      if (!body) return;
+      state.notes.unshift({
+        author,
+        body,
+        time: new Date().toLocaleString("ar-SA")
+      });
+      try {
+        localStorage.setItem("sky_rocky_messages_v9", JSON.stringify(state.notes));
+      } catch (e) {}
+      document.getElementById("noteBody").value = "";
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const box = document.getElementById("notesList");
+      if (!box) return;
+      box.innerHTML = "";
+      state.notes.forEach((n, idx) => {
+        const div = document.createElement("div");
+        div.className = "p-3 rounded-xl bg-white/5 border border-white/10 text-sm flex items-start justify-between gap-2";
+        const contentWrap = document.createElement("div");
+        contentWrap.innerHTML = `<div class="text-amber-300 font-bold text-xs mb-1">${n.author} • ${n.time}</div><div>${n.body}</div>`;
+
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "flex gap-1 shrink-0";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "nav-btn text-xs py-1 px-2";
+        editBtn.textContent = "تعديل";
+        editBtn.onclick = () => editSavedNote(idx);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "nav-btn rose-btn text-xs py-1 px-2";
+        delBtn.textContent = "حذف";
+        delBtn.onclick = () => deleteSavedNote(idx);
+
+        actionsWrap.appendChild(editBtn);
+        actionsWrap.appendChild(delBtn);
+        div.appendChild(contentWrap);
+        div.appendChild(actionsWrap);
+        box.appendChild(div);
+      });
+    }
+
+    function editSavedNote(idx) {
+      const target = state.notes[idx];
+      if (!target) return;
+      const authorEl = document.getElementById("noteAuthor");
+      const bodyEl = document.getElementById("noteBody");
+      if (authorEl) authorEl.value = target.author || "";
+      if (bodyEl) {
+        bodyEl.value = target.body || "";
+        bodyEl.focus();
+      }
+      state.notes.splice(idx, 1);
+      try {
+        localStorage.setItem("sky_rocky_messages_v9", JSON.stringify(state.notes));
+      } catch (e) {}
+      renderNotes();
+    }
+
+    function deleteSavedNote(idx) {
+      if (idx < 0 || idx >= state.notes.length) return;
+      state.notes.splice(idx, 1);
+      try {
+        localStorage.setItem("sky_rocky_messages_v9", JSON.stringify(state.notes));
+      } catch (e) {}
+      renderNotes();
+    }
+
+    function renderAllScenes() {
+      ensureCharactersValid();
+      updateEnergyBarsUI();
+      updateProximityButtons();
+      syncCasAudioSourceToUi();
+      updateCasPlayerUI();
+      syncSalonMessageBanner();
+      renderSalonScene();
+      renderWardrobeScene();
+      renderHandsScene();
+      renderStarsScene();
+      renderWalkScene();
+      renderCatchScene();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      restoreSavedPreferences();
+      state.coopPlay = !state.holdingHands;
+      ensureCharactersValid();
+      syncCoopPlayUi();
+      syncHandButtonsUi();
+      syncSalonActionButtonsUi();
+      initHandsUI();
+      renderWardrobeButtons();
+      renderHouseDecorButtons();
+      setTvChannel(state.tvChannel);
+      const tvBtn = document.getElementById("tvSoundBtn");
+      if (tvBtn) tvBtn.textContent = state.tvSoundOn ? "🔊 الصوت مفعل" : "🔇 مكتوم";
+      renderNotes();
+      syncSalonMessageBanner();
+      syncCasAudioSourceToUi();
+      restoreSavedCasBlobIfAvailable();
+      renderAllScenes();
+      requestAnimationFrame(loopAnimations);
+    });
+  </script>
+</body>
+</html>
